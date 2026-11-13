@@ -4,7 +4,7 @@
   "repo": "infr",
   "title": "infr — Rust LLM inference engine. Vulkan-first.",
   "description": "infr — Rust LLM inference engine, Vulkan-first, with a native Metal backend, for Linux, macOS and Windows. Runs Llama, Qwen, Gemma, BitNet and DiffusionGemma GGUFs on any mainstream GPU with no CUDA and no llama.cpp underneath, streaming models that don't fit from disk through RAM to VRAM. OpenAI-compatible server with SSE streaming and tool calls.",
-  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, llama, qwen, qwen3, gemma, deepseek, bitnet, smollm3, moe, diffusion llm, weight streaming, paging, openai compatible, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
+  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, llama, qwen, qwen3, gemma, deepseek, bitnet, smollm3, ernie, moe, diffusion llm, weight streaming, paging, openai compatible, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
   "accent": "#c792ea",
   "og_image": "/og-image.png",
   "nav": [
@@ -343,9 +343,13 @@ meta-->
       <div class="arch">gguf · smollm3</div>
       <div class="name">SmolLM3</div>
       <div class="meta">
-        llama block · rope skipped on every 4th layer (NoPE) · on main, not yet
-        in a release
+        llama block · rope skipped on every 4th layer (NoPE)
       </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · ernie4_5</div>
+      <div class="name">ERNIE 4.5 (dense)</div>
+      <div class="meta">llama block · wide heads · MoE not yet</div>
     </div>
     <div class="model">
       <div class="arch">gguf · qwen2</div>
