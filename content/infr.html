@@ -2,9 +2,9 @@
 {
   "slug": "infr",
   "repo": "infr",
-  "title": "infr — pure-Rust LLM inference engine. Vulkan-first.",
-  "description": "infr — pure-Rust LLM inference engine, Vulkan-first. Runs Llama, Qwen2/3, Qwen3 MoE, Gemma 3/4, Qwen3.5, and DiffusionGemma from GGUF on any mainstream GPU without a CUDA toolchain. OpenAI-compatible server with SSE streaming and tool calls.",
-  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, llama, qwen, qwen3, gemma, moe, diffusion llm, openai compatible, sse streaming, tool calls, llama.cpp, huggingface, hrdr, kryptic",
+  "title": "infr — Rust LLM inference engine. Vulkan-first.",
+  "description": "infr — Rust LLM inference engine, Vulkan-first, with a native Metal backend, for Linux, macOS and Windows. Runs Llama, Qwen, Gemma, BitNet and DiffusionGemma GGUFs on any mainstream GPU with no CUDA and no llama.cpp underneath, streaming models that don't fit from disk through RAM to VRAM. OpenAI-compatible server with SSE streaming and tool calls.",
+  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, llama, qwen, qwen3, gemma, deepseek, bitnet, smollm3, moe, diffusion llm, weight streaming, paging, openai compatible, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
   "accent": "#c792ea",
   "og_image": "/og-image.png",
   "nav": [
@@ -17,10 +17,10 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "infr",
-    "description": "Pure-Rust LLM inference engine, Vulkan-first. Runs GGUF models on any mainstream GPU without a CUDA toolchain and serves an OpenAI-compatible HTTP API with SSE streaming and tool calls.",
+    "description": "Rust LLM inference engine, Vulkan-first, with a native Metal backend. Runs GGUF models on any mainstream GPU with no CUDA and no llama.cpp underneath, streams models that don't fit from disk through RAM to VRAM, and serves an OpenAI-compatible HTTP API with SSE streaming and tool calls.",
     "url": "https://www.kryptic.sh/projects/infr/",
     "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Linux, macOS",
+    "operatingSystem": "Linux, macOS, Windows",
     "programmingLanguage": "Rust",
     "license": "https://opensource.org/licenses/MIT",
     "codeRepository": "https://github.com/kryptic-sh/infr",
@@ -113,10 +113,10 @@ meta-->
 <!--body-->
 <header class="hero">
   <div class="badges">
-    <span class="badge live">● <span data-version="infr">wip</span></span>
+    <span class="badge live">● <span data-version="infr">…</span></span>
     <span class="badge">MIT</span>
     <span class="badge">Rust</span>
-    <span class="badge">Linux · macOS</span>
+    <span class="badge">Linux · macOS · Windows</span>
     <span class="badge warn">early WIP</span>
   </div>
   <h1>
@@ -124,16 +124,16 @@ meta-->
     <span class="grad">From the metal.</span>
   </h1>
   <p class="tagline">
-    Pure-Rust inference engine, Vulkan-first — built to run on any mainstream
-    GPU without a CUDA toolchain.
+    Rust inference engine, Vulkan-first — built to run on any mainstream GPU,
+    with no CUDA and no llama.cpp underneath.
   </p>
   <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
     <code>pull</code> / <code>run</code> / <code>serve</code> /
     <code>multi</code> / <code>bench</code> over one engine. OpenAI-compatible
     <code>/v1</code> API with SSE streaming and tool calls — a local backend for
-    <a href="/projects/hrdr/">hrdr</a>, opencode, and Claude Code CLI. The only
-    non-Rust parts are the Vulkan driver calls (<code>ash</code>) and the SPIR-V
-    compute shaders.
+    <a href="/projects/hrdr/">hrdr</a> or any other OpenAI-compatible client.
+    GPU work runs through Vulkan (<code>ash</code>, SPIR-V shaders) or Metal
+    (MSL shaders); everything around it is Rust.
   </p>
 
   <div class="cta">
@@ -150,31 +150,32 @@ meta-->
       <span class="title">infr — serve</span>
     </div>
     <pre><span class="ok">$</span> infr serve unsloth/Qwen3-14B-GGUF:Q4_K_M
-<span class="log-info">INFO</span> infr-server listening <span class="dim">addr=</span><span class="num">127.0.0.1:8080</span>
+<span class="log-info">INFO</span> <span class="dim">infr_server:</span> infr-server listening <span class="dim">addr=</span><span class="num">127.0.0.1:8080</span> <span class="dim">n_models=</span><span class="num">1</span>
 
 <span class="ok">$</span> curl -N http://127.0.0.1:8080/v1/chat/completions \
     -H <span class="str">'content-type: application/json'</span> \
-    -d <span class="str">'{"model":"qwen3-14b","stream":true,
+    -d <span class="str">'{"model":"qwen3","stream":true,
          "messages":[{"role":"user","content":"hello"}]}'</span>
+<span class="sse"><span class="field">data:</span> {"object":"chat.completion.chunk","choices":[{"delta":{"role":"assistant"}}]}</span>
 <span class="sse"><span class="field">data:</span> {"object":"chat.completion.chunk","choices":[{"delta":{"content":"Hey"}}]}</span>
-<span class="sse"><span class="field">data:</span> {"object":"chat.completion.chunk","choices":[{"delta":{"content":" there"}}]}</span>
-<span class="sse"><span class="field">data:</span> {"object":"chat.completion.chunk","choices":[{"delta":{"content":"!"}}]}</span>
-<span class="sse"><span class="field">data:</span> {"choices":[{"delta":{},"finish_reason":"stop"}]}</span>
+<span class="sse"><span class="field">data:</span> {"object":"chat.completion.chunk","choices":[{"delta":{"content":" there!"}}]}</span>
+<span class="sse"><span class="field">data:</span> {"object":"chat.completion.chunk","choices":[{"delta":{},"finish_reason":"stop"}]}</span>
 <span class="sse"><span class="field">data:</span> [DONE]</span></pre>
   </div>
 </header>
 
 <section id="why">
   <h2>why</h2>
-  <h3>Any mainstream GPU. One unified runner. No C++ toolchain.</h3>
+  <h3>Any mainstream GPU. One unified runner. No CUDA.</h3>
   <div class="grid">
     <div class="feat">
-      <div class="icon">01 — PURE</div>
-      <h4>Pure Rust</h4>
+      <div class="icon">01 — RUST</div>
+      <h4>Rust from the top down</h4>
       <p>
-        The only non-Rust parts are the GPU driver calls (Vulkan via
-        <code>ash</code>) and the compute shaders (SPIR-V). No CUDA toolchain,
-        no C++ build system.
+        The engine and the host side of every kernel are Rust; GPU work is
+        Vulkan via <code>ash</code> with SPIR-V shaders, or Metal with MSL
+        shaders. No CUDA, and no llama.cpp or ggml underneath. Prebuilt packages
+        need no toolchain at all.
       </p>
     </div>
     <div class="feat">
@@ -183,9 +184,10 @@ meta-->
       <p>
         AMD / NVIDIA / Intel via Vulkan cooperative-matrix matmul. Apple gets a
         native Metal backend (<code>--dev metal</code>) — simdgroup-matrix GEMM
-        + flash attention, within ~1.3–1.5× of llama.cpp Metal on M3 Pro. A CPU
-        reference backend (<code>--dev cpu</code>) runs every architecture and
-        is what the GPU output is checked against.
+        + flash attention; on an M3 Pro, decode is at parity with llama.cpp
+        Metal and prefill within 0.80–0.92× on the models measured. A CPU
+        reference backend (<code>--dev cpu</code>) is the third backend behind
+        the same trait, and the one the GPU output is tested against.
       </p>
     </div>
     <div class="feat">
@@ -196,19 +198,24 @@ meta-->
         <code>/v1/chat/completions</code> and <code>/v1/models</code>, streaming
         deltas, tool calls with <code>finish_reason: "tool_calls"</code> (a
         forced <code>tool_choice</code> is grammar-constrained through
-        llguidance). Optional bearer auth (<code>INFR_API_KEY</code>) gates both
-        <code>/v1</code> routes but never <code>/health</code>. Works with
-        <a href="/projects/hrdr/">hrdr</a>, opencode, and Claude Code CLI.
+        llguidance), and a KV cache reused across requests by common prefix.
+        <code>/metrics</code> serves Prometheus counters,
+        <code>/status</code> the same picture as JSON. Optional bearer auth
+        (<code>INFR_API_KEY</code>) gates the <code>/v1</code> routes,
+        <code>/metrics</code> and <code>/status</code>, never
+        <code>/health</code>. Works with <a href="/projects/hrdr/">hrdr</a> and
+        any other OpenAI-compatible client.
       </p>
     </div>
     <div class="feat">
       <div class="icon">04 — MODELS</div>
-      <h4>Dense, MoE, hybrid, diffusion</h4>
+      <h4>Dense, MoE, hybrid, diffusion, ternary</h4>
       <p>
         Llama, Llama 4 Scout, Qwen2/2.5, Qwen3 (dense + MoE), Gemma 3, Gemma 4
         (dense + E2B + 26B-A4B MoE), Qwen3.5/3.6 hybrid gated-DeltaNet (dense +
-        MoE), and DiffusionGemma block text-diffusion — all on one unified
-        runner.
+        MoE), DiffusionGemma block text-diffusion, BitNet b1.58 ternary weights,
+        and DeepSeek V1 / V2 (validated on MoE-16B and V2-Lite) — all on one
+        unified runner.
       </p>
     </div>
     <div class="feat">
@@ -227,11 +234,13 @@ meta-->
       <h4>Benchmarks you can compare</h4>
       <p>
         <code>infr bench</code> matches <code>llama-bench</code>'s
-        <code>-p/-n/-d/-r/-pg/-ngl</code> flags and its
-        <code>-o json</code> shape; <code>infr compare --sweep</code> runs both
-        tools across your model cache. On an RX 7900 XTX, decode — the
-        reproducible half — wins 29 of 35 rows at <code>tg128</code> and 24 of
-        35 at <code>tg64@d4096</code>; the full table names the losses too.
+        <code>-p/-n/-d/-r</code> flags; <code>infr compare --sweep</code> runs
+        both tools flag-for-flag across the models you give it. Against
+        llama.cpp on an RX 7900 XTX (2026-08-03 snapshot), prefill is the
+        strongest and reproducible half — <code>pp512</code> and
+        <code>pp4@d4096</code> each win 34 of 35 rows — and decode the narrower
+        win: <code>tg128</code> 31 of 35, <code>tg64@d4096</code> 26 of 35. The
+        full table names the losses too.
       </p>
     </div>
     <div class="feat">
@@ -246,14 +255,16 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">08 — VRAM</div>
-      <h4>Paged experts, spillable KV</h4>
+      <div class="icon">08 — STREAM</div>
+      <h4>Disk → DRAM → VRAM</h4>
       <p>
-        MoE experts that don't fit stream through a paged VRAM cache —
-        <code>INFR_CACHE=19g</code> (or <code>80%</code>) forces and sizes it,
-        which is how a 37 GB Llama 4 Scout runs on a 24 GB card. The KV cache
-        can be stored as <code>q8_0</code> and can overflow to system RAM when
-        VRAM runs out.
+        Weights that fit stay resident. A model that doesn't streams from disk
+        on its own, paged <code>DISK → DRAM → VRAM</code> on Vulkan — dense
+        layers as well as MoE experts, one expert at a time.
+        <code>paging.cache</code> sizes (and forces) the VRAM tier,
+        <code>paging.dram</code> the host tier; the paged expert cache is how a
+        37 GB Llama 4 Scout runs on a 24 GB card. The KV cache can be stored as
+        <code>q8_0</code> and can overflow to system RAM when VRAM runs out.
       </p>
     </div>
     <div class="feat">
@@ -261,7 +272,7 @@ meta-->
       <h4>Backend + loader seams</h4>
       <p>
         Compute sits behind a <code>Backend</code> trait — Vulkan via ash +
-        SPIR-V, native Metal via MSL, CUDA addable later. Weights behind
+        SPIR-V, native Metal via MSL, and the CPU reference. Weights behind
         <code>WeightSource</code> — GGUF now, safetensors later.
       </p>
     </div>
@@ -272,7 +283,7 @@ meta-->
         Device, context, sampling, KV format, paging budgets, every kernel-tier
         switch — one typed value resolved once at startup from four layers,
         later wins:
-        <code>defaults &lt; infr.toml &lt; INFR_* env &lt; flags</code>. Knobs
+        <code>defaults &lt; config file &lt; INFR_* env &lt; flags</code>. Knobs
         without a dedicated flag are reachable with
         <code>--set kernels.vulkan.flash_splits=2</code>, and a flag that
         collides with a <code>--set</code> wins and says so.
@@ -284,9 +295,10 @@ meta-->
       <p>
         <code>infr serve --parallel N</code> runs N generation slots, each with
         its own KV cache, divided out of the same VRAM budget one slot fits —
-        raising it can't OOM a box that <code>-np 1</code> fit.
-        <code>infr multi qwen@Vulkan0 gemma@Vulkan1</code> hosts several models
-        on one server, each pinned to its own GPU, routed by model name.
+        raising it can't OOM a box that <code>--parallel 1</code> fit.
+        <code>infr multi</code> hosts several models on one server, each given
+        as <code>MODEL[@VulkanN]</code> and pinned to its own GPU, routed by
+        model name.
       </p>
     </div>
     <div class="feat">
@@ -304,15 +316,14 @@ meta-->
 
 <section id="models">
   <h2>models</h2>
-  <h3>Twelve architectures. GGUF in, tokens out.</h3>
+  <h3>Dense, MoE, hybrid, diffusion. GGUF in, tokens out.</h3>
   <p style="color: var(--fg-muted); margin: 0 0 24px">
     All run on the Vulkan GPU backend unless noted. The chat template — turn
     markers, system prompt — is read from the GGUF's own
     <code>tokenizer.chat_template</code>. Fine-tunes on any of these backbones
     run unchanged — Ornith-1.0 and Ternary-Bonsai both ride existing skeletons
-    with zero code changes. infr is also the only engine that runs llama.cpp's
-    new <strong>Q2_0</strong> ternary weight dtype (2.25 bpw) on a GPU, with
-    in-shader dequant and dp4a mmq — upstream merged it CPU-only.
+    with zero code changes. llama.cpp's <strong>Q2_0</strong> ternary weight
+    dtype (2.25 bpw) runs on the GPU too, with in-shader dequant and dp4a mmq.
   </p>
   <div class="models">
     <div class="model">
@@ -326,6 +337,14 @@ meta-->
       <div class="meta">
         sigmoid top-1 MoE + shared expert · iRoPE · paged experts (37 GB Q2_K on
         a 24 GB card)
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · smollm3</div>
+      <div class="name">SmolLM3</div>
+      <div class="meta">
+        llama block · rope skipped on every 4th layer (NoPE) · on main, not yet
+        in a release
       </div>
     </div>
     <div class="model">
@@ -382,21 +401,71 @@ meta-->
         block text-diffusion MoE · entropy-bound denoise · CPU + Vulkan
       </div>
     </div>
+    <div class="model">
+      <div class="arch">gguf · bitnet</div>
+      <div class="name">BitNet b1.58</div>
+      <div class="meta">llama skeleton + SubLN · ternary TQ2_0 weights</div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · bitnet-b1.58</div>
+      <div class="name">BitNet b1.58 (Microsoft)</div>
+      <div class="meta">
+        same, for the microsoft/bitnet-b1.58-* GGUFs (i2_s)
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · deepseek</div>
+      <div class="name">DeepSeek V1</div>
+      <div class="meta">
+        softmax MoE + shared expert · CPU-tested on MoE-16B only
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · deepseek2</div>
+      <div class="name">DeepSeek V2 / V3</div>
+      <div class="meta">
+        MLA + YaRN + group-limited MoE · validated on V2-Lite · V3.2 files run
+        here
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · deepseek32 · deepseek4</div>
+      <div class="name">DeepSeek V3.2 indexer / V4 — in progress</div>
+      <div class="meta">
+        no real file runs yet: deepseek32 is synthetic only (no published GGUF
+        declares it); deepseek4 loads, but the shipped V4-Flash is still refused
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="install">
   <h2>install</h2>
-  <h3>Early WIP — build from source.</h3>
+  <h3>Prebuilt for Linux, macOS and Windows.</h3>
   <p class="install-note">
-    No packaged releases yet. You need a Rust toolchain and a Vulkan driver (AMD
-    / NVIDIA / Intel); on Apple, pick the native Metal backend with
-    <code>--dev metal</code>. <code>infr run</code> and
+    Prebuilt archives for Linux (x86_64, aarch64), macOS and Windows are on the
+    release page. The <code>infr</code> name on crates.io belongs to another
+    project, so the crate is <code>infr-cli</code>; it installs the
+    <code>infr</code> binary. Prebuilt packages need no toolchain; building from
+    source needs a stable Rust toolchain, <code>glslc</code> (ships with the
+    Vulkan SDK) and a C/C++ compiler, since some dependencies build native code.
+    At runtime Linux and Windows need a GPU driver with Vulkan. macOS needs
+    nothing extra with the native Metal backend — but the default backend is
+    Vulkan, so pass <code>--dev metal</code> (or set
+    <code>INFR_DEV=metal</code>) on a Mac. <code>infr run</code> and
     <code>infr serve</code> auto-pull the model if it isn't cached.
   </p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/kryptic-sh/infr"
-      >view on github →</a
+    <a
+      class="btn primary"
+      href="https://github.com/kryptic-sh/infr/releases/latest"
+      >latest release →</a
+    >
+    <a class="btn" href="https://github.com/kryptic-sh/homebrew-tap"
+      >Homebrew (kryptic-sh/tap) ↗</a
+    >
+    <a class="btn" href="https://github.com/kryptic-sh/scoop-bucket"
+      >Scoop bucket ↗</a
     >
     <a class="btn" href="https://github.com/kryptic-sh/infr#readme">README ↗</a>
   </div>
@@ -404,15 +473,25 @@ meta-->
     <div class="bar">
       <span class="dot r"></span><span class="dot y"></span
       ><span class="dot g"></span>
-      <span class="title">infr — from source</span>
+      <span class="title">infr — package managers</span>
     </div>
-    <pre
-      class="install-code"
-    ><span class="ok">$</span> git clone https://github.com/kryptic-sh/infr
-<span class="ok">$</span> cd infr
-<span class="ok">$</span> cargo build --release
+    <pre class="install-code"><span class="cm"># macOS (Homebrew tap)</span>
+<span class="ok">$</span> brew install kryptic-sh/tap/infr
 
-<span class="cm"># binary in target/release/infr</span></pre>
+<span class="cm"># Arch Linux (AUR)</span>
+<span class="ok">$</span> yay -S infr-bin
+
+<span class="cm"># Windows (Scoop)</span>
+<span class="ok">$</span> scoop bucket add kryptic-sh https://github.com/kryptic-sh/scoop-bucket
+<span class="ok">$</span> scoop install infr
+
+<span class="cm"># from source (crates.io; needs glslc)</span>
+<span class="ok">$</span> cargo install infr-cli --locked
+
+<span class="cm"># or from a checkout</span>
+<span class="ok">$</span> git clone https://github.com/kryptic-sh/infr
+<span class="ok">$</span> cd infr
+<span class="ok">$</span> cargo build --release -p infr-cli   <span class="cm"># → target/release/infr</span></pre>
   </div>
   <div class="terminal install-sample">
     <div class="bar">
@@ -424,6 +503,9 @@ meta-->
       class="install-code"
     ><span class="cm"># terminal chat (auto-pulls the GGUF from HuggingFace)</span>
 <span class="ok">$</span> infr run unsloth/Qwen3-1.7B-GGUF:Q4_K_M "What is bash?"
+
+<span class="cm"># on a Mac: pick the native Metal backend (the default is Vulkan)</span>
+<span class="ok">$</span> infr run unsloth/Qwen3-1.7B-GGUF:Q4_K_M "What is bash?" --dev metal
 
 <span class="cm"># MoE (experts page through the VRAM cache when they don't fit)</span>
 <span class="ok">$</span> infr run unsloth/Qwen3-30B-A3B-GGUF:Q4_K_M "Explain MoE routing."
