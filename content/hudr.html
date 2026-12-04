@@ -1,0 +1,339 @@
+<!--meta
+{
+  "slug": "hudr",
+  "repo": "hudr",
+  "title": "hudr — fast, zero-fork, cross-platform LLM statusline renderer. Rust.",
+  "description": "hudr — a fast (<2 ms), zero-fork, cross-platform LLM statusline renderer in Rust. Reads harness JSON from stdin, resolves .git metadata directly from disk, and renders a TokyoNight status bar for Antigravity CLI, Claude Code, hrdr, and Codex CLI.",
+  "keywords": "hudr, statusline, llm statusline, antigravity cli, claude code, codex cli, hrdr, rust, terminal, tokyo night, zero-fork, kryptic",
+  "accent": "#7dcfff",
+  "og_image": "/og-image.png",
+  "nav": [
+    { "href": "#why", "label": "why" },
+    { "href": "#harnesses", "label": "harnesses" },
+    { "href": "#install", "label": "install" },
+    {
+      "href": "https://github.com/kryptic-sh/hudr/blob/main/CHANGELOG.md",
+      "label": "changelog"
+    },
+    { "href": "https://github.com/kryptic-sh/hudr", "label": "github" }
+  ],
+  "jsonld": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "hudr",
+    "description": "Fast (<2 ms), zero-fork, cross-platform LLM statusline renderer in Rust configured via ~/.config/hudr/config.toml.",
+    "url": "https://www.kryptic.sh/projects/hudr/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "programmingLanguage": "Rust",
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/kryptic-sh/hudr",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}
+meta-->
+<!--head-->
+<style>
+  :root {
+    --accent: #7dcfff;
+    --accent-dim: #3d6d8a;
+    --accent-ink: #071924;
+    --accent-hover: #a6e0ff;
+  }
+  body {
+    background-image:
+      radial-gradient(
+        circle at 18% 0%,
+        rgba(125, 207, 255, 0.08),
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 82% 18%,
+        rgba(187, 154, 247, 0.06),
+        transparent 45%
+      );
+  }
+  h1 .grad {
+    background: linear-gradient(
+      120deg,
+      var(--accent) 0%,
+      var(--blue) 50%,
+      var(--purple) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* harness & command table */
+  .cmds {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .cmds td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .cmds tr:last-child td {
+    border-bottom: 0;
+  }
+  .cmds td:first-child {
+    color: var(--accent);
+    white-space: nowrap;
+    width: 1%;
+  }
+  .cmds td:last-child {
+    color: var(--fg-dim);
+    font-family: var(--sans);
+  }
+  .table-wrap {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .hud-bar {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1a1b26;
+    border: 1px solid var(--border-strong);
+  }
+  .ctx-fill {
+    background: #3d59a1;
+    color: #c0caf5;
+    padding: 0 2px;
+  }
+  .ctx-empty {
+    background: #292e42;
+    color: #565f89;
+    padding: 0 2px;
+  }
+</style>
+<!--/head-->
+<!--body-->
+<header class="hero">
+  <div class="badges">
+    <span class="badge live">● <span data-version="hudr">…</span></span>
+    <span class="badge">MIT</span>
+    <span class="badge">Rust</span>
+    <span class="badge">Linux · macOS · Windows</span>
+  </div>
+  <h1>
+    One statusline,<br />
+    <span class="grad">every LLM harness.</span>
+  </h1>
+  <p class="tagline">
+    Fast (&lt;2 ms), zero-fork, cross-platform statusline renderer in Rust.
+  </p>
+  <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
+    Reads harness JSON from <code>stdin</code>, resolves Git branches, worktrees
+    and tags straight off disk without spawning <code>git</code> or
+    <code>jq</code>, and writes a width-adaptive TokyoNight bar to
+    <code>stdout</code>. One <code>~/.config/hudr/config.toml</code> drives
+    Antigravity CLI, Claude Code, <code>hrdr</code>, and Codex CLI.
+  </p>
+
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/kryptic-sh/hudr"
+      >view on github →</a
+    >
+    <a class="btn" href="#install">install ↓</a>
+  </div>
+
+  <div class="terminal">
+    <div class="bar">
+      <span class="dot r"></span><span class="dot y"></span
+      ><span class="dot g"></span>
+      <span class="title">hudr — preview</span>
+    </div>
+    <pre><span class="ok">$</span> hudr preview --harness agy
+<span class="dim">[Antigravity CLI (normal)]</span>
+<span class="hud-bar"><span class="c-blue">hudr</span> <span class="dim">|</span> <span class="c-green">main</span> <span class="dim">|</span> <span class="c-cyan">↓ 182.4k</span> <span class="dim">|</span> <span class="c-purple">↑ 11.4k</span> <span class="dim">|</span> <span class="ctx-fill"> 84.2</span><span class="ctx-empty">k of 1m </span> <span class="dim">|</span> <span class="c-orange">Gemini 4 Argon</span> <span class="dim">|</span> <span class="c-teal">medium</span> <span class="dim">|</span> <span class="c-green">94%</span></span>
+
+<span class="ok">$</span> hudr codex sync
+synced Codex status_line -&gt; ~/.codex/config.toml
+
+<span class="ok">$</span> hudr doctor
+config: ~/.config/hudr/config.toml (found, valid)
+git: branch 'main' (48 us)</pre>
+  </div>
+</header>
+
+<section id="why">
+  <h2>why</h2>
+  <h3>Shell scripts with <code>jq</code> and <code>git</code> burn 200 ms a turn.</h3>
+  <div class="grid">
+    <div class="feat">
+      <div class="icon">01 — SPEED</div>
+      <h4>Sub-millisecond, zero-fork</h4>
+      <p>
+        Pure Rust (<code>#![forbid(unsafe_code)]</code>) with no subprocess
+        spawns — <code>std::process::Command::new</code> is banned at lint time.
+        51 µs p50 in-process on standard repos; 303 µs on a 10,000-line
+        <code>packed-refs</code>.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">02 — GIT</div>
+      <h4>Direct disk <code>.git</code> reader</h4>
+      <p>
+        Reads <code>.git/HEAD</code>, linked worktrees and submodules
+        (<code>gitdir:</code> and <code>commondir</code>), loose and peeled
+        <code>packed-refs</code> tags, and rebase/merge/bisect state without
+        ever executing <code>git</code>.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">03 — BAR</div>
+      <h4>Two-run context gauge</h4>
+      <p>
+        Renders a filled/empty background bar across the token readout with
+        configurable warn and critical thresholds, <code>hrdr</code> compaction
+        triggers, and a readable plain fallback under <code>$NO_COLOR</code>.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">04 — LAYOUT</div>
+      <h4>Width-adaptive truncation</h4>
+      <p>
+        Measures true <code>unicode-width</code> display columns (CJK, emoji,
+        combining marks) against <code>terminal_width</code>, dropping
+        low-priority segments first or wrapping cleanly onto multiple lines.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">05 — THEMES</div>
+      <h4>TokyoNight defaults, TOML overrides</h4>
+      <p>
+        Ships with <code>tokyonight</code>, <code>tokyonight-storm</code>,
+        <code>classic</code>, <code>catppuccin-mocha</code>, and
+        <code>nord</code> palettes, 24-bit RGB with automatic 256-color and
+        <code>$NO_COLOR</code> fallback, plus Nerd, Unicode, ASCII, or no icons.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">06 — SAFE</div>
+      <h4>Hardened at every boundary</h4>
+      <p>
+        Bounded reads on <code>stdin</code>, configs, and <code>.git</code>
+        files, plus C0/C1/CSI/OSC/BiDi escape stripping on untrusted branch
+        names, directory paths, and model labels.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="harnesses">
+  <h2>harnesses</h2>
+  <h3>One config across every coding agent you run.</h3>
+  <div class="table-wrap">
+    <table class="cmds">
+      <tr>
+        <td>Antigravity CLI (agy)</td>
+        <td>
+          Detects <code>product: "antigravity"</code>; renders
+          <code>model.effort</code> (stripping duplicate effort suffixes),
+          tightest <code>quota</code>, active <code>subagents</code>,
+          <code>task_count</code>, and live <code>terminal_width</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>Claude Code</td>
+        <td>
+          Reads stdin JSON and falls back to
+          <code>${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json</code> for
+          <code>effortLevel</code> when omitted from the payload.
+        </td>
+      </tr>
+      <tr>
+        <td>hrdr</td>
+        <td>
+          Native ingestion of <code>StatusInputs</code> fields:
+          <code>provider://model</code>, <code>auto_compact_at</code> critical
+          threshold, <code>sandbox</code>, <code>session</code>, and
+          <code>ttft</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>Codex CLI</td>
+        <td>
+          <code>hudr codex sync</code> surgically updates
+          <code>[tui].status_line</code> in
+          <code>${CODEX_HOME:-~/.codex}/config.toml</code> via
+          <code>toml_edit</code> (preserving comments and
+          <code>[projects.*]</code>), plus <code>hudr codex print --flags</code>
+          and a stdin JSON adapter.
+        </td>
+      </tr>
+      <tr>
+        <td>hudr preview</td>
+        <td>
+          Renders built-in sample payloads (normal, warn, compaction-critical,
+          narrow 60-col) using your live <code>~/.config/hudr/config.toml</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>hudr doctor</td>
+        <td>
+          Validates config, times local <code>.git</code> discovery in
+          microseconds, and inspects Antigravity, Claude, Codex, and
+          <code>hrdr</code> setup read-only.
+        </td>
+      </tr>
+    </table>
+  </div>
+  <p class="install-note" style="margin-top: 24px">
+    Configuration lives in <code>~/.config/hudr/config.toml</code> on Linux,
+    macOS, and Windows (overridable via <code>$HUDR_CONFIG</code> or
+    <code>--config</code>). Works out of the box with zero config files.
+  </p>
+</section>
+
+<section id="install">
+  <h2>install</h2>
+  <h3>Every channel drops a <code>hudr</code> on your <code>$PATH</code>.</h3>
+  <div class="cta">
+    <a
+      class="btn primary"
+      href="https://github.com/kryptic-sh/hudr/releases/latest"
+      >latest release →</a
+    >
+    <a class="btn" href="https://github.com/kryptic-sh/homebrew-tap"
+      >Homebrew (kryptic-sh/tap) ↗</a
+    >
+    <a class="btn" href="https://github.com/kryptic-sh/scoop-bucket"
+      >Scoop bucket ↗</a
+    >
+  </div>
+  <div class="terminal install-sample">
+    <div class="bar">
+      <span class="dot r"></span><span class="dot y"></span
+      ><span class="dot g"></span>
+      <span class="title">hudr — package managers</span>
+    </div>
+    <pre class="install-code"><span class="cm"># Arch (AUR)</span>
+<span class="ok">$</span> paru -S hudr-bin
+
+<span class="cm"># macOS (Homebrew tap)</span>
+<span class="ok">$</span> brew install kryptic-sh/tap/hudr
+
+<span class="cm"># Windows (Scoop)</span>
+<span class="ok">$</span> scoop bucket add kryptic-sh https://github.com/kryptic-sh/scoop-bucket
+<span class="ok">$</span> scoop install kryptic-sh/hudr
+
+<span class="cm"># any platform (crates.io)</span>
+<span class="ok">$</span> cargo install hudr
+
+<span class="cm"># Debian/Ubuntu, Fedora, Alpine: .deb / .rpm / .apk on the release page</span></pre>
+  </div>
+</section>
+<!--/body-->

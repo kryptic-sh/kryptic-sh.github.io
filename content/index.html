@@ -3,7 +3,7 @@
   "slug": "",
   "title": "kryptic.sh — native, vim-shaped, Rust-built tools",
   "description": "Native software tools for people who never left the terminal. Vim-shaped, Rust-built. No Electron. No JVM. No bullshit.",
-  "keywords": "kryptic, vim, rust, terminal, tui, sql client, browser, modal editor, picker, launcher, rofi, dotfiles manager, sqeel, buffr, hjkl, inbx, hodl, pikr, gpur, hrdr, infr, krypt, tmxr, tmux alternative, terminal multiplexer",
+  "keywords": "kryptic, vim, rust, terminal, tui, sql client, browser, modal editor, picker, launcher, rofi, dotfiles manager, sqeel, buffr, hjkl, inbx, hodl, pikr, gpur, hrdr, infr, krypt, tmxr, hudr, tmux alternative, terminal multiplexer, llm statusline",
   "accent": "#ff9e64",
   "og_image": "/og-image.png",
   "nav": [
@@ -112,6 +112,9 @@ meta-->
   .proj.tmxr {
     --c: var(--green);
   }
+  .proj.hudr {
+    --c: var(--cyan);
+  }
   .proj-head {
     display: flex;
     align-items: baseline;
@@ -166,7 +169,7 @@ meta-->
 <!--body-->
 <header class="hero">
   <div class="badges">
-    <span class="badge live">● 10 projects</span>
+    <span class="badge live">● 12 projects</span>
     <span class="badge">MIT</span>
     <span class="badge">Rust</span>
   </div>
@@ -206,6 +209,7 @@ meta-->
 <span class="dim">drwx</span>  <span class="c-purple">infr/</span>    <span class="dim">LLM inference engine · Vulkan</span>        <span class="ok" data-version="infr" data-pad="13">…</span>
 <span class="dim">drwx</span>  <span class="c-cyan">krypt/</span>   <span class="dim">dotfiles manager · config-driven</span>     <span class="ok" data-version="krypt" data-pad="13">…</span>
 <span class="dim">drwx</span>  <span class="c-green">tmxr/</span>    <span class="dim">tmux-style terminal multiplexer</span>      <span class="ok" data-version="tmxr" data-pad="13">…</span>
+<span class="dim">drwx</span>  <span class="c-cyan">hudr/</span>    <span class="dim">zero-fork LLM statusline · Rust</span>      <span class="ok" data-version="hudr" data-pad="13">…</span>
 
 <span class="ok">$</span> cat principles.txt
 <span class="cm"># native rust · modal editing · mouse + keyboard · zero telemetry</span></pre>
@@ -419,6 +423,26 @@ meta-->
       <div class="proj-links">
         <a href="/projects/tmxr/">site →</a>
         <a class="muted" href="https://github.com/kryptic-sh/tmxr">github ↗</a>
+      </div>
+    </article>
+
+    <article class="proj hudr">
+      <div class="proj-head">
+        <span class="proj-name">hudr</span>
+        <span class="proj-status" data-version="hudr">…</span>
+      </div>
+      <p class="proj-tag">Zero-fork LLM statusline renderer.</p>
+      <p class="proj-desc">
+        Sub-millisecond status bar for Antigravity CLI, Claude Code,
+        <code>hrdr</code>, and Codex CLI. Reads harness JSON from
+        <code>stdin</code>, resolves <code>.git</code> branches, worktrees and
+        tags straight off disk without spawning <code>git</code>, and writes a
+        width-adaptive TokyoNight bar configured via
+        <code>~/.config/hudr/config.toml</code>.
+      </p>
+      <div class="proj-links">
+        <a href="/projects/hudr/">site →</a>
+        <a class="muted" href="https://github.com/kryptic-sh/hudr">github ↗</a>
       </div>
     </article>
   </div>
