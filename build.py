@@ -72,6 +72,7 @@ SIBLINGS = [
     ("krypt", "krypt"),
     ("tmxr", "tmxr"),
     ("hudr", "hudr"),
+    ("gatr", "gatr"),
 ]
 
 META_RE = re.compile(r"<!--meta\s*(.*?)\s*meta-->", re.S)

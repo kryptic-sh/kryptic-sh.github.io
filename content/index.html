@@ -3,7 +3,7 @@
   "slug": "",
   "title": "kryptic.sh — native, vim-shaped, Rust-built tools",
   "description": "Native software tools for people who never left the terminal. Vim-shaped, Rust-built. No Electron. No JVM. No bullshit.",
-  "keywords": "kryptic, vim, rust, terminal, tui, sql client, browser, modal editor, picker, launcher, rofi, dotfiles manager, sqeel, buffr, hjkl, inbx, hodl, pikr, gpur, hrdr, infr, krypt, tmxr, hudr, tmux alternative, terminal multiplexer, llm statusline",
+  "keywords": "kryptic, vim, rust, terminal, tui, sql client, browser, modal editor, picker, launcher, rofi, dotfiles manager, sqeel, buffr, hjkl, inbx, hodl, pikr, gpur, hrdr, infr, krypt, tmxr, hudr, gatr, tmux alternative, terminal multiplexer, llm statusline, agent lock, gaming mode",
   "accent": "#ff9e64",
   "og_image": "/og-image.png",
   "nav": [
@@ -115,6 +115,9 @@ meta-->
   .proj.hudr {
     --c: var(--cyan);
   }
+  .proj.gatr {
+    --c: var(--teal);
+  }
   .proj-head {
     display: flex;
     align-items: baseline;
@@ -169,7 +172,7 @@ meta-->
 <!--body-->
 <header class="hero">
   <div class="badges">
-    <span class="badge live">● 12 projects</span>
+    <span class="badge live">● 13 projects</span>
     <span class="badge">MIT</span>
     <span class="badge">Rust</span>
   </div>
@@ -210,6 +213,7 @@ meta-->
 <span class="dim">drwx</span>  <span class="c-cyan">krypt/</span>   <span class="dim">dotfiles manager · config-driven</span>     <span class="ok" data-version="krypt" data-pad="13">…</span>
 <span class="dim">drwx</span>  <span class="c-green">tmxr/</span>    <span class="dim">tmux-style terminal multiplexer</span>      <span class="ok" data-version="tmxr" data-pad="13">…</span>
 <span class="dim">drwx</span>  <span class="c-cyan">hudr/</span>    <span class="dim">zero-fork LLM statusline · Rust</span>      <span class="ok" data-version="hudr" data-pad="13">…</span>
+<span class="dim">drwx</span>  <span class="c-teal">gatr/</span>    <span class="dim">agent job/perf lock · gaming mode</span>    <span class="ok" data-version="gatr" data-pad="13">…</span>
 
 <span class="ok">$</span> cat principles.txt
 <span class="cm"># native rust · modal editing · mouse + keyboard · zero telemetry</span></pre>
@@ -443,6 +447,25 @@ meta-->
       <div class="proj-links">
         <a href="/projects/hudr/">site →</a>
         <a class="muted" href="https://github.com/kryptic-sh/hudr">github ↗</a>
+      </div>
+    </article>
+
+    <article class="proj gatr">
+      <div class="proj-head">
+        <span class="proj-name">gatr</span>
+        <span class="proj-status" data-version="gatr">…</span>
+      </div>
+      <p class="proj-tag">One lock between agent work and measurements.</p>
+      <p class="proj-desc">
+        Machine-wide readers/writer lock shared by every coding agent: heavy
+        work runs as <code>gatr job</code>, a measurement runs alone as
+        <code>gatr perf</code>, and low compute (gaming) mode holds agent work
+        to a couple of cores. Built on kernel file locks, so a dead process
+        never leaves a stale one.
+      </p>
+      <div class="proj-links">
+        <a href="/projects/gatr/">site →</a>
+        <a class="muted" href="https://github.com/kryptic-sh/gatr">github ↗</a>
       </div>
     </article>
   </div>
