@@ -261,11 +261,14 @@ meta-->
     </div>
     <div class="feat">
       <div class="icon">06 — SECRETS</div>
-      <h4>OS keyring credentials</h4>
+      <h4>Connection passwords</h4>
       <p>
-        Passwords land in Secret Service / Keychain / Credential Manager — never
-        plaintext on disk. <code>:migrate-secrets</code> walks existing
-        connections and moves inline passwords into the keyring.
+        sqeel does not use the OS keyring. A password in a connection URL is
+        saved in plain text under <code>~/.config/sqeel/conns/</code>; files
+        sqeel saves there are readable only by you on Linux and macOS. The
+        form's Password field is neither saved nor used. For Postgres, keep the
+        password in <code>~/.pgpass</code> (mode 600) and leave it out of the
+        URL.
       </p>
     </div>
     <div class="feat">
@@ -379,13 +382,13 @@ meta-->
   <h3>Prebuilt binaries on every tagged release.</h3>
   <p class="install-note">
     macOS via Homebrew tap, Arch via AUR, crates.io, or grab a prebuilt binary.
-    Linux (x86_64, aarch64, musl), macOS (Apple Silicon, Intel), Windows
-    (x86_64). Arch users: AUR <code>sqeel-bin</code>. Alpine: the musl tarball
-    is a static drop-in (the <code>.apk</code> is built by the same pipeline but
-    didn't make the last tag). SHA-256 sidecars on every artifact, plus a
-    <code>completions-man</code> tarball — bash, zsh, fish, powershell, elvish,
-    and nushell completions and a man page, all generatable from the binary
-    itself (<code>sqeel --completions zsh</code>, <code>sqeel --man</code>).
+    Linux (x86_64, aarch64, musl), macOS (Apple Silicon), Windows (x86_64). Arch
+    users: AUR <code>sqeel-bin</code>. Alpine: an <code>.apk</code> on the
+    release page, or the static musl tarball. SHA-256 sidecars on every
+    artifact, plus a <code>completions-man</code> tarball — bash, zsh, fish,
+    powershell, elvish, and nushell completions and a man page, all generatable
+    from the binary itself (<code>sqeel --completions zsh</code>,
+    <code>sqeel --man</code>).
   </p>
   <div class="cta">
     <a
