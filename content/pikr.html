@@ -3,8 +3,8 @@
   "slug": "pikr",
   "repo": "pikr",
   "title": "pikr — vim-modal picker / launcher. Rofi replacement in Rust.",
-  "description": "pikr — vim-modal picker / launcher. Rofi replacement with hjkl keys. dmenu, XDG .desktop launcher, $PATH runner. Wayland layer-shell on Linux, plus Windows and macOS binaries. Floem-rendered. Single binary, no daemon, no telemetry.",
-  "keywords": "pikr, picker, launcher, rofi, rofi replacement, dmenu, drun, wayland, layer-shell, windows, scoop, vim, modal, hjkl, rust, floem, kryptic",
+  "description": "pikr — vim-modal picker / launcher. Rofi replacement with hjkl keys. dmenu, XDG .desktop launcher, $PATH runner. Wayland layer-shell on Linux, plus Windows and macOS binaries. Single binary, no daemon, no telemetry.",
+  "keywords": "pikr, picker, launcher, rofi, rofi replacement, dmenu, drun, wayland, layer-shell, windows, scoop, vim, modal, hjkl, rust, crcbl, kryptic",
   "accent": "#ff79c6",
   "og_image": "/pikr/og-image.png",
   "nav": [
@@ -252,7 +252,7 @@ meta-->
   <div class="badges">
     <span class="badge live">● <span data-version="pikr">…</span></span>
     <span class="badge">MIT</span>
-    <span class="badge">Rust + floem</span>
+    <span class="badge">Rust + crcbl</span>
     <span class="badge">Wayland (wlr-layer-shell)</span>
     <span class="badge">Windows (Scoop)</span>
   </div>
@@ -262,10 +262,9 @@ meta-->
   </h1>
   <p class="tagline">Vim-modal picker. Rofi replacement.</p>
   <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
-    Seven modes — dmenu, drun, run, ssh, emoji, clipboard, calc — on a real
-    Wayland layer-shell overlay with exclusive keyboard grab. On Windows the
-    same binary opens a regular top-level window. One binary, no daemon, no
-    phone-home.
+    Seven modes — dmenu, drun, run, ssh, emoji, clipboard, calc — as an overlay
+    panel with the keyboard on Wayland layer-shell compositors and Windows, an
+    ordinary window on GNOME and X11. One binary, no daemon, no telemetry.
   </p>
 
   <div class="cta">
@@ -348,23 +347,17 @@ meta-->
     </div>
     <div class="feat">
       <div class="icon">04 — RENDER</div>
-      <h4>floem + layer-shell</h4>
+      <h4>crcbl + layer-shell</h4>
       <p>
-        Built on
-        <a href="https://crates.io/crates/floem">floem</a>
-        (vello GPU render, reactive views). Layer-shell ships today through
-        pinned floem + winit forks — real overlay, exclusive zone, exclusive
-        keyboard grab — while the upstream split (<a
-          href="https://github.com/lapce/floem/pull/1077"
-          >lapce/floem#1077</a
-        >, the <code>menus</code> feature gate) is still open. The
-        <code>[patch.crates-io]</code> entries come out when both land on
-        crates.io.
+        Built on <a href="https://github.com/kryptic-sh/crcbl">crcbl</a>: its
+        window shell, GPU layer, UI tree and image decoders, on Vulkan, Direct3D
+        12 or Metal. Where the Wayland compositor supports layer-shell, pikr is
+        an overlay above fullscreen windows, holding the keyboard.
       </p>
     </div>
     <div class="feat">
       <div class="icon">05 — SINGLE BIN</div>
-      <h4>No daemon. No state.</h4>
+      <h4>No daemon.</h4>
       <p>
         Cold-start picker, exit on accept. No background service. Config is pure
         TOML, never auto-written, in-memory defaults when absent.
@@ -374,11 +367,10 @@ meta-->
       <div class="icon">06 — WAYLAND</div>
       <h4>Native, not wrapped</h4>
       <p>
-        No Qt, no Electron, no web view — floem draws every pixel (GTK3 comes
-        along transitively for floem's menu backend on Linux). Needs a
-        compositor advertising <code>wlr-layer-shell-unstable-v1</code> —
-        Hyprland, sway, niri, river, wayfire. GNOME Mutter doesn't advertise it;
-        X11 support was dropped and there is no windowed-fallback flag.
+        No Qt, no GTK, no Electron, no web view. The overlay needs a compositor
+        advertising <code>wlr-layer-shell-unstable-v1</code> — Hyprland, sway,
+        niri, river, wayfire. Elsewhere on Linux, such as GNOME Mutter or X11,
+        pikr opens as an ordinary window.
       </p>
     </div>
     <div class="feat">
@@ -403,8 +395,11 @@ meta-->
       <div class="icon">09 — PRIVACY</div>
       <h4>Zero telemetry</h4>
       <p>
-        No analytics, no update pings, no usage stats. No HTTP client anywhere
-        in the dependency tree. Local config, local defaults.
+        No analytics, no update pings, no usage stats. pikr opens no network
+        connection itself, but calc mode runs the system's
+        <code>curl</code> to fetch exchange rates from the European Central Bank
+        and CoinGecko, and caches them. It does so in the background when calc
+        opens and the cache is missing or stale, and no setting turns this off.
       </p>
     </div>
     <div class="feat">
@@ -458,9 +453,8 @@ meta-->
         Unix: scan <code>$XDG_DATA_DIRS/applications/*.desktop</code>, honor
         <code>Hidden</code> / <code>NoDisplay</code>, parse
         <code>Exec=</code> per the freedesktop spec, resolve icons through the
-        active XDG icon theme. Windows: walk both Start Menu trees, parse the
-        <code>.lnk</code> shortcuts in parallel, pull icons out via
-        <code>SHGetFileInfo</code> and cache them as PNG.
+        active XDG icon theme. Windows: the apps in Start, Store apps included,
+        with their icons cached as PNG.
       </div>
     </div>
     <div class="mode">
@@ -498,17 +492,18 @@ meta-->
       <div class="meta">
         Unix: rows come from <code>cliphist list</code>, and accepting pipes the
         entry back through <code>cliphist decode | wl-copy</code> — so it needs
-        those two on <code>$PATH</code>. Windows: the current clipboard text,
-        written back via the native API; per-item history there is still open.
+        those two on <code>$PATH</code>. Windows: the text items of the
+        clipboard history (Win+V), or the current clipboard text alone when
+        history is off.
       </div>
     </div>
     <div class="mode">
       <div class="sym">--show calc</div>
       <div class="name">calc</div>
       <div class="meta">
-        Reactive expression evaluator (evalexpr) — the result updates as you
-        type, no Enter required until you want it. An empty query lists past
-        expressions; pick one to load it back for editing.
+        pikr's own evaluator: exact arithmetic, units and currency conversion,
+        updating as you type. An empty query lists past expressions; pick one to
+        put its result in the query.
       </div>
     </div>
   </div>
@@ -521,7 +516,7 @@ meta-->
     </div>
     <div class="key-row">
       <kbd>-P</kbd> / <kbd>--password</kbd>
-      <span>mask the query with ● — matcher still sees the real text</span>
+      <span>bare masked prompt: no list, stdin is not read</span>
     </div>
     <div class="key-row">
       <kbd>--filter</kbd>
@@ -663,15 +658,13 @@ meta-->
     Native packages on every tagged release — .deb, .rpm, AUR, Homebrew, Scoop.
   </h3>
   <p class="install-note" style="margin-top: 20px">
-    Every tag ships x86_64 Linux (glibc), Windows MSVC, and macOS (Intel + Apple
-    Silicon) binaries, plus a Debian <code>.deb</code> and a Fedora/RHEL
-    <code>.rpm</code>, each with a SHA-256 sidecar. aarch64 Linux and musl are
-    out for now — the cross-compile plumbing for floem's GTK deps is still being
-    sorted, and the Alpine <code>.apk</code> is parked behind it. On Linux the
-    picker is Wayland-only: a compositor advertising
-    <code>wlr-layer-shell-unstable-v1</code> is required. macOS binaries build
-    and install, but the launcher's window behaviour there hasn't been validated
-    end to end yet.
+    Every tag ships x86_64 Linux (glibc and musl), Windows MSVC, and macOS
+    (Apple Silicon) binaries, plus a Debian <code>.deb</code>, a Fedora/RHEL
+    <code>.rpm</code> and an Alpine <code>.apk</code>, each with a SHA-256
+    sidecar. aarch64 Linux is out for now. On Linux the overlay needs
+    <code>wlr-layer-shell-unstable-v1</code>; elsewhere pikr opens as an
+    ordinary window. macOS binaries build and install, but the launcher's window
+    behaviour there hasn't been validated end to end yet.
   </p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/kryptic-sh/pikr/releases"
@@ -713,12 +706,13 @@ meta-->
     </div>
     <pre
       class="install-code"
-    ><span class="cm"># Debian / Ubuntu / Mint / Pop!_OS</span>
-<span class="ok">$</span> curl -fsSLO https://github.com/kryptic-sh/pikr/releases/latest/download/pikr_*_amd64.deb
+    ><span class="cm"># download the .deb or .rpm from the releases page, then:</span>
+
+<span class="cm"># Debian / Ubuntu / Mint / Pop!_OS</span>
 <span class="ok">$</span> sudo dpkg -i pikr_*_amd64.deb
 
 <span class="cm"># Fedora / RHEL / Rocky / Alma / openSUSE</span>
-<span class="ok">$</span> sudo dnf install https://github.com/kryptic-sh/pikr/releases/latest/download/pikr-*.x86_64.rpm</pre>
+<span class="ok">$</span> sudo dnf install ./pikr-*.x86_64.rpm</pre>
   </div>
   <div class="term install-sample">
     <div class="chrome">
@@ -743,7 +737,6 @@ meta-->
 <span class="ok">$</span> cd pikr
 <span class="ok">$</span> cargo build --release
 
-<span class="cm"># Linux build deps: libgtk-3-dev + libxkbcommon-dev</span>
 <span class="cm"># binary in target/release/pikr</span></pre>
   </div>
 </section>
