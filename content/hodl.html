@@ -3,7 +3,7 @@
   "slug": "hodl",
   "repo": "hodl",
   "title": "hodl — light crypto wallet. TUI. Rust + ratatui.",
-  "description": "hodl — light crypto wallet for the terminal. BIP-39 seed restores Bitcoin, Ethereum, BSC, Monero, NavCoin, and major Bitcoin forks (LTC, DOGE, BCH). Local keys, no custodian, no full node.",
+  "description": "hodl — light crypto wallet for the terminal. BIP-39 seed restores Bitcoin, Ethereum, BSC, Monero (receive only), NavCoin (receive only), and major Bitcoin forks (LTC, DOGE, BCH). Local keys, no custodian, no full node.",
   "keywords": "hodl, crypto wallet, tui wallet, terminal wallet, rust wallet, light wallet, bitcoin, ethereum, monero, navcoin, nav, bnb, bsc, litecoin, dogecoin, bitcoin cash, bch, bip39, ratatui, kryptic",
   "accent": "#73daca",
   "og_image": "/hodl/og-image.png",
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "hodl",
-    "description": "Light crypto wallet for the terminal. BIP-39 seed restores Bitcoin, Ethereum, BSC, Monero, NavCoin, and major Bitcoin forks (LTC, DOGE, BCH).",
+    "description": "Light crypto wallet for the terminal. BIP-39 seed restores Bitcoin, Ethereum, BSC, Monero (receive only), NavCoin (receive only), and major Bitcoin forks (LTC, DOGE, BCH).",
     "url": "https://www.kryptic.sh/projects/hodl/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Linux, macOS, Windows",
@@ -279,10 +279,6 @@ meta-->
               ><span class="amt">1.207 <span class="sym">ETH</span></span>
             </div>
             <div class="tui-row">
-              <span class="name">Monero</span
-              ><span class="amt">3.81 <span class="sym">XMR</span></span>
-            </div>
-            <div class="tui-row">
               <span class="name">BNB Smart Chain</span
               ><span class="amt">0.62 <span class="sym">BNB</span></span>
             </div>
@@ -314,21 +310,6 @@ meta-->
               bc1q9h3...x7vkz4n2
             </div>
           </div>
-          <div class="tui-box">
-            <div class="tui-title">history</div>
-            <div class="tui-row">
-              <span class="name">+ 0.012 BTC</span
-              ><span class="sym">2 confs</span>
-            </div>
-            <div class="tui-row">
-              <span class="name">- 0.045 ETH</span
-              ><span class="sym">12 confs</span>
-            </div>
-            <div class="tui-row">
-              <span class="name">+ 1.20 XMR</span
-              ><span class="sym">8 confs</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -352,14 +333,12 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">02 — KEYRING</div>
-      <h4>Opt-in OS keyring unlock</h4>
+      <div class="icon">02 — UNLOCK</div>
+      <h4>Unlock by password</h4>
       <p>
-        Tick the keyring checkbox at create / restore (or pass
-        <code>--keyring</code>) and the vault password lives in Secret Service /
-        Keychain / Credential Manager. Lock screen tries auto-unlock first;
-        manual unlock self-heals a wiped entry.
-        <code>hodl keyring remove</code> opts out per wallet.
+        The vault opens with the password you type on the lock screen. Released
+        builds do not store it, in an OS keyring or anywhere else. The keyring
+        checkbox and <code>--keyring</code> flag in 0.7.1 store nothing.
       </p>
     </div>
     <div class="feat">
@@ -374,8 +353,8 @@ meta-->
       <div class="icon">04 — LIGHT</div>
       <h4>No full node</h4>
       <p>
-        Talks to Electrum servers, JSON-RPC endpoints, Monero LWS. No gigabytes
-        of chain to sync. Bring your own node when you want privacy.
+        Talks to Electrum servers and JSON-RPC endpoints. No gigabytes of chain
+        to sync. Bring your own node when you want privacy.
       </p>
     </div>
     <div class="feat">
@@ -385,15 +364,15 @@ meta-->
         First Electrum TLS connection pins the leaf SHA-256 in
         <code>known_hosts.toml</code>; mismatches are fatal and surface in a
         Trust new / Stay pinned / Abort overlay (defaults to Abort). Daily smoke
-        CI probes every default endpoint.
+        CI probes the default endpoints, NavCoin's excepted.
       </p>
     </div>
     <div class="feat">
       <div class="icon">06 — MULTI</div>
       <h4>Multi-chain · ERC-20 reads</h4>
       <p>
-        Bitcoin, Ethereum, BSC, Monero, NavCoin, plus the major Bitcoin forks
-        (LTC, DOGE, BCH). EVM multi-account scan walks
+        Bitcoin, Ethereum, BSC, NavCoin and Monero (both receive only), plus the
+        major Bitcoin forks (LTC, DOGE, BCH). EVM multi-account scan walks
         <code>m/44'/60'/N'/0/0</code>; tagged ERC-20 tokens render under each
         Ethereum / BSC account. One binary. One seed. One keyboard.
       </p>
@@ -431,9 +410,10 @@ meta-->
         <kbd>b</kbd> opens a saved-contact list (label / address / chain / note
         in <code>address_book.toml</code>), <kbd>r</kbd> draws the receive
         address as a half-block terminal QR with an OSC-52 yank that survives
-        SSH, and <kbd>S</kbd> edits endpoints, the Tor proxy, the Argon2id KDF
+        SSH, and <kbd>S</kbd> turns Tor on or off and sets the Argon2id KDF
         preset and the idle lock timeout without leaving the app — written to
-        disk only on an explicit Save.
+        disk only on an explicit Save. Endpoints are set in
+        <code>config.toml</code>.
       </p>
     </div>
   </div>
@@ -441,20 +421,41 @@ meta-->
 
 <section id="chains">
   <h2>chains</h2>
-  <h3>Send, receive, balance — shipped on every chain below.</h3>
+  <h3>Send, receive, balance — every chain below but NavCoin and Monero.</h3>
   <p style="color: var(--fg-muted); margin: 0 0 24px">
-    Each chain ships address derivation, gap-limit scan, fee estimation, sign,
-    and broadcast. EVM chains scan multiple accounts
-    (<code>m/44'/60'/N'/0/0</code>) and render tagged ERC-20 balances; Monero
-    exposes a single primary address, with subaddresses on the roadmap. Bitcoin
-    testnet is supported alongside mainnet.
+    Each chain but NavCoin and Monero ships address derivation, gap-limit scan,
+    fee estimation, sign, and broadcast. NavCoin is balance and receive only:
+    hodl builds its sends in Bitcoin's transaction format, which NavCoin does
+    not accept. To spend NAV, restore the seed in a NavCoin wallet that can use
+    the path <code>m/44'/130'/0'</code>. Ethereum and BSC need your own JSON-RPC
+    endpoint in <code>config.toml</code>; hodl scans several accounts
+    (<code>m/44'/60'/N'/0/0</code>), shows tagged ERC-20 balances, and sends
+    from the first account only. Monero is receive only: with an LWS endpoint in
+    <code>config.toml</code> it shows one address, and hodl can't show or spend
+    what arrives there. Bitcoin testnet is supported alongside mainnet.
+  </p>
+  <p style="color: var(--fg-muted); margin: 0 0 24px">
+    Before you send: on Bitcoin, Litecoin, Dogecoin and Bitcoin Cash, hodl can't
+    spend its own change yet. Change counts in your balance, but to spend it you
+    must restore the seed in another wallet, on hodl's derivation path. Dogecoin
+    and Bitcoin Cash fees also come out too low, so those sends can be slow to
+    confirm or be refused. Sends to legacy or P2SH addresses on Bitcoin and
+    Litecoin, and to P2SH addresses on Dogecoin and Bitcoin Cash, fail at
+    signing. Ethereum and BSC balances show at most about 18.4 coins, per
+    account and in total across accounts, and hodl refuses to send more than
+    that at once. On Bitcoin and Litecoin, hodl does not check which chain a
+    segwit address belongs to: a Bitcoin send to an <code>ltc1q…</code> address
+    goes through and pays the same key on Bitcoin. Check that the address starts
+    with <code>bc1q</code> for Bitcoin or <code>ltc1q</code> for Litecoin.
   </p>
 
   <div class="chains">
     <div class="chain tier1">
       <div class="sym">BTC · slip-44 0</div>
       <div class="name">Bitcoin</div>
-      <div class="meta">Electrum 1.4 · P2PKH/P2SH/bech32/taproot</div>
+      <div class="meta">
+        Electrum 1.4 · BIP-84 native segwit · no taproot yet
+      </div>
     </div>
     <div class="chain tier1">
       <div class="sym">ETH · slip-44 60</div>
@@ -469,19 +470,17 @@ meta-->
     <div class="chain tier1">
       <div class="sym">XMR · slip-44 128</div>
       <div class="name">Monero</div>
-      <div class="meta">LWS protocol · Ledger-compat BIP-39 derivation</div>
+      <div class="meta">Receive only · no balance or sending</div>
     </div>
     <div class="chain tier1">
       <div class="sym">NAV · slip-44 130</div>
       <div class="name">NavCoin</div>
-      <div class="meta">
-        ElectrumX · BTC-derivative codebase · xNAV (blsCT) privacy roadmapped
-      </div>
+      <div class="meta">Electrum · BIP-44 P2PKH · balance and receive only</div>
     </div>
     <div class="chain tier1">
       <div class="sym">LTC · slip-44 2</div>
       <div class="name">Litecoin</div>
-      <div class="meta">Electrum-LTC · BIP-84 native segwit (44/49 too)</div>
+      <div class="meta">Electrum-LTC · BIP-84 native segwit</div>
     </div>
     <div class="chain tier1">
       <div class="sym">DOGE · slip-44 3</div>
