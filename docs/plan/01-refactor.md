@@ -110,15 +110,20 @@ The fix comes first, then the asset hashes that make later slices safe to
 deploy. Dead code goes next, so none of it is moved. Every slice takes one
 commit per deletion, move, cut, rename or style change.
 
-1. **Fix the social images and manifests.** The backlog entry "Social images and
-   web manifests point at the old paths". Point `og_image` in the seven pages,
-   and `start_url` and `scope` in their manifests, at `/projects/<slug>/`.
-   `build.py` stops when an `og_image` does not start with `/` or, with that
-   slash stripped, names no file in `public/`. It also stops when a manifest's
-   `start_url` or `scope` differs from `page_href(slug)`. Proof: with the checks
-   in and the content unfixed, the build fails; fixed, it passes. Must not
-   break: the pages that use `/og-image.png`. A changed `start_url` can make a
-   browser treat an installed web app as a new one. Delete the backlog entry.
+1. **Fix the social images and manifests.** A live defect: the files are in
+   `public/projects/<slug>/`, but seven pages (buffr, hjkl, hodl, inbx, krypt,
+   pikr and sqeel) set `og_image` to `/<slug>/og-image.png`. All of those URLs
+   returned 404 on the live site on 2026-12-23 (buffr's after redirecting to its
+   own site), and the `/projects/<slug>/og-image.png` ones returned 200. The
+   `manifest.json` beside each of those images keeps `start_url` and `scope` at
+   `/<slug>/`. Point `og_image` in the seven pages, and `start_url` and `scope`
+   in their manifests, at `/projects/<slug>/`. `build.py` stops when an
+   `og_image` does not start with `/` or, with that slash stripped, names no
+   file in `public/`. It also stops when a manifest's `start_url` or `scope`
+   differs from `page_href(slug)`. Proof: with the checks in and the content
+   unfixed, the build fails; fixed, it passes. Must not break: the pages that
+   use `/og-image.png`. A changed `start_url` can make a browser treat an
+   installed web app as a new one.
 2. **Hash the asset URLs.** `build.py` puts a short content hash of each file
    under `assets/` into its URL in `layout.html`, as in `base.css?v=<hash>`. A
    new page then never takes a cached old stylesheet or script. Proof: every
@@ -133,9 +138,10 @@ commit per deletion, move, cut, rename or style change.
    `assets/js/analytics.js`; then rename the rest of `site.js` to `versions.js`.
    Update `layout.html`, `pages.yml` (sanity step and header comment),
    `README.md`, `AGENTS.md` ("Page text"), the `build.py` comments and the
-   backlog's `semverKey` entry. Proof: the moved lines match; the search finds
-   no `site.js` outside this plan; in a browser, `gtag` loads once, on first
-   input or after the delay, and the badges still fill. Must not break: `defer`.
+   [tag fallback item](../backlog/tag-fallback-prefers-a-pre-release.md). Proof:
+   the moved lines match; the search finds no `site.js` outside this plan; in a
+   browser, `gtag` loads once, on first input or after the delay, and the badges
+   still fill. Must not break: `defer`.
 5. **Move the shared CSS into `base.css`**, one commit per group: `.cmds` with
    `.table-wrap`, `.pane-hdr`, and `.status-bar` with `.status-bar .right`. The
    badge rule moves here too, as `.status-bar .mode-badge` with
@@ -151,8 +157,9 @@ commit per deletion, move, cut, rename or style change.
    repository with releases, one with tags only, a cache hit and a refused
    request behave as before. Then the idiom items above in `analytics.js` and
    `versions.js`, proven by `node --check` and the same cases. Keep `semverKey`
-   as it is; its fault is a backlog entry and a change of its own. The cut
-   replaces `fetchTag`, so update that entry.
+   as it is; its fault is
+   [a backlog item](../backlog/tag-fallback-prefers-a-pre-release.md) and a
+   change of its own. The cut replaces `fetchTag`, so update that item.
 8. **Rename the terminal frames** in inbx, pikr and hodl, one commit per page,
    and drop their local copies. If decision 1 is accepted, the CSS dots go in
    here as a commit of their own. Visible: the changes in decision 5. Proof:
@@ -168,11 +175,13 @@ commit per deletion, move, cut, rename or style change.
    14px to 12px, and the badge padding in hodl, inbx and pikr from 5px to 4px.
    Proof: before and after screenshots.
 10. **Rename `.hint` and `.cmds`, and unlink buffr's mock links.** The `.hint`
-    rename changes how buffr's HINT badge looks, which fixes the backlog entry;
-    delete it. The four `href="#"` links become `span` elements with their own
-    class, `.link-text`, and the `.vlink a` rule targets that class; a
-    `.vlink span` rule would also style the key label. Proof for that: unchanged
-    screenshots.
+    rename fixes a defect: buffr styles its link labels as `.hint` and marks the
+    status badge `mode-badge hint`, so the badge takes the label's font size,
+    corner radius, line height and shadow (found by reading the rules, not
+    looked at in a browser). The four `href="#"` links become `span` elements
+    with their own class, `.link-text`, and the `.vlink a` rule targets that
+    class; a `.vlink span` rule would also style the key label. Proof for that:
+    unchanged screenshots.
 11. **Hero styles and inline styles.** Replace the repeated inline styles with
     `.tagline.sub` and `.lead`, and name `#0d1016` as `--chrome`. Pages override
     only `background-image` on `h1 .grad`. `layout.html` sets `--accent` from
@@ -180,8 +189,19 @@ commit per deletion, move, cut, rename or style change.
     drop their copy. Proof: unchanged screenshots, and the same computed colours
     and gradients on every page. crcbl and the homepage use the base gradient
     and must keep it.
-12. **Fix the stale docs**: the backlog entry "README and comments are out of
-    date". It comes last, so names are settled. Delete the entry.
+12. **Fix the stale docs.** `build.py` serves project pages at
+    `/projects/<slug>/` and reads their icons from `public/projects/<slug>/`.
+    These still say otherwise:
+    - `README.md`: pages at `/<app>/`, no per-app subdomains (buffr and crcbl
+      have their own), icons in `public/<app>/`.
+    - The `build.py` docstring: the `assets` and `og_image` front-matter keys
+      give old paths; `nav` promises `target=_blank`, which `nav_html` does not
+      add; `jsonld` says it is serialized verbatim, but `render` overwrites its
+      `url`.
+    - The header comment of `pages.yml`.
+
+    It comes last, so names are settled. Drop the note in `AGENTS.md` ("Layout")
+    that sends readers here.
 
 ## What breaks silently here
 
@@ -219,10 +239,10 @@ looks come before the push. Files under `docs/` do not trigger it.
 ## Order against other work
 
 There is no other plan and no open pull request. The local branch
-`feat/unified-site` has no commit that `main` lacks. The other backlog entries
-are fixed by slices 1, 10 and 12, or are content fixes that can land at any
-time. The tag fallback is the exception: it is a script change, and goes after
-slice 7. Deciding whether the homepage lists crcbl can happen at any time.
+`feat/unified-site` has no commit that `main` lacks. The
+[backlog](../backlog/README.md) items for page text, manifest descriptions and
+the homepage's crcbl entry can land at any time. The tag fallback is a script
+change, and goes after slice 7.
 
 ## Left alone
 
