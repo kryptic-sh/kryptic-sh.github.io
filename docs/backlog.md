@@ -2,17 +2,6 @@
 
 Open work only. Delete an entry when it ships.
 
-## Write a refactor plan: file sizes, seams and names (asked by the owner, 2026-12-23)
-
-Write the plan in `docs/plan/`; refactor nothing as part of writing it. Measured
-with `wc -l` over `build.py`, `templates/`, `assets/` and `content/`: no file is
-past the limits under "File size" in [AGENTS.md](../AGENTS.md). One file clearly
-holds two responsibilities:
-
-- `assets/js/site.js`: deferred analytics, and the live version badges. Its
-  header comment names both. `templates/layout.html` loads it by that name, and
-  the sanity step in `.github/workflows/pages.yml` tests for it.
-
 ## Social images and web manifests point at the old paths
 
 A live defect: the social images return 404. The files are in
@@ -42,3 +31,38 @@ from `public/projects/<slug>/`. These still say otherwise:
 `content/index.html` does not mention crcbl, while `SIBLINGS` in `build.py`,
 `public/sitemap.xml` and the sanity loop in `pages.yml` all list it. Nothing in
 the repository says whether that is deliberate.
+
+## hrdr page offers an Intel Mac download that does not exist
+
+`content/hrdr.html`, install note: "macOS (Apple Silicon + Intel)". The latest
+release, v0.33.0, has an `aarch64-apple-darwin` archive and no `x86_64` one
+(`gh release view`, 2026-12-23). hodl makes the same claim and its release does
+carry both.
+
+## hjkl's description names hjkl among the programs it powers
+
+`content/hjkl.html`: `description` ends "that also power sqeel, hjkl, and inbx",
+and `keywords` repeats `hjkl`. The page body names sqeel, buffr and inbx.
+
+## pikr and sqeel manifests are stale
+
+`public/projects/pikr/manifest.json` says "Wayland + X11. Rust + floem", but
+pikr is built on crcbl, as its page says (`Cargo.toml` of pikr).
+`public/projects/sqeel/manifest.json` says "Terminal or GUI", but sqeel's
+`CHANGELOG.md` records `sqeel-gui` as removed; it also leaves out DuckDB. Fix
+the two `description` values to match the pages.
+
+## buffr's HINT badge picks up the link-label style
+
+`content/buffr.html` styles link labels as `.hint` and also marks the status
+badge `mode-badge hint`. The badge therefore takes the label's font size, corner
+radius, line height and shadow. Found by reading the rules; not looked at in a
+browser. The rename to `.link-hint` in [plan 01](plan/01-refactor.md) fixes it.
+
+## The tag fallback prefers a pre-release to its release
+
+`semverKey` in `assets/js/site.js` sorts `v1.0.0-rc1` above `v1.0.0` (the
+function was run on both). `fetchTag` falls back to the tags when the
+`/releases/latest` request fails for any reason, a rate limit or a network error
+included, and reads only the first 100 tags. It is dormant: all 13 repositories
+the site queries have a release (`gh api`, 2026-12-23).
