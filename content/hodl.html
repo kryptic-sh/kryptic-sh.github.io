@@ -361,17 +361,19 @@ meta-->
       <h4>TOFU cert pinning</h4>
       <p>
         First Electrum TLS connection pins the leaf SHA-256 in
-        <code>known_hosts.toml</code>; mismatches are fatal and surface in a
-        Trust new / Stay pinned / Abort overlay (defaults to Abort). Daily smoke
-        CI probes every default endpoint.
+        <code>known_hosts.toml</code>; a server that mismatches is not used:
+        hodl names it on the Accounts screen, and if no other server connects,
+        asks Trust new / Stay pinned / Abort (defaults to Abort). Daily smoke CI
+        probes every default endpoint.
       </p>
     </div>
     <div class="feat">
       <div class="icon">06 — MULTI</div>
       <h4>Multi-chain · ERC-20 reads</h4>
       <p>
-        Bitcoin, Ethereum, BSC, Navio, Monero (receive only), plus the major
-        Bitcoin forks (LTC, DOGE, BCH). EVM multi-account scan walks
+        Bitcoin, Ethereum, BSC, Navio (no sending yet), Monero (receive only),
+        plus the major Bitcoin forks (LTC, DOGE, BCH). EVM multi-account scan
+        walks
         <code>m/44'/60'/N'/0/0</code>; tagged ERC-20 tokens render under each
         Ethereum / BSC account. One binary. One seed. One keyboard.
       </p>
@@ -409,10 +411,9 @@ meta-->
         <kbd>b</kbd> opens a saved-contact list (label / address / chain / note
         in <code>address_book.toml</code>), <kbd>r</kbd> draws the receive
         address as a half-block terminal QR with an OSC-52 yank that survives
-        SSH, and <kbd>S</kbd> turns Tor on or off and sets the Argon2id KDF
-        preset and the idle lock timeout without leaving the app — written to
-        disk only on an explicit Save. Endpoints are set in
-        <code>config.toml</code>.
+        SSH, and <kbd>S</kbd> turns Tor on or off and sets the idle lock timeout
+        without leaving the app — written to disk only on an explicit Save.
+        Endpoints are set in <code>config.toml</code>.
       </p>
     </div>
   </div>
@@ -420,26 +421,29 @@ meta-->
 
 <section id="chains">
   <h2>chains</h2>
-  <h3>Send, receive, balance — every chain below but Monero.</h3>
+  <h3>
+    Receive on every chain below, balance on all but Monero, send on all but
+    Monero and Navio.
+  </h3>
   <p style="color: var(--fg-muted); margin: 0 0 24px">
-    Each chain but Monero ships address derivation, gap-limit scan, fee
-    estimation, sign, and broadcast. Ethereum and BSC need your own JSON-RPC
+    Each chain but Monero ships address derivation, gap-limit scan and balance;
+    all of those but Navio also ship fee estimation, sign, and broadcast. hodl
+    can't send NAV yet: what arrives at your Navio address shows in the balance
+    and can't be spent from hodl. Ethereum and BSC need your own JSON-RPC
     endpoint in <code>config.toml</code>; hodl scans several accounts
     (<code>m/44'/60'/N'/0/0</code>), shows tagged ERC-20 balances, and sends
-    from the first account only. Monero is receive only: with an LWS endpoint in
-    <code>config.toml</code> it shows one address, and hodl can't show or spend
-    what arrives there. Bitcoin testnet is supported alongside mainnet.
+    from the first account only. Monero is receive only: hodl shows one address,
+    on the receive screen, and can't show or spend what arrives there. Bitcoin
+    testnet is supported alongside mainnet.
   </p>
   <p style="color: var(--fg-muted); margin: 0 0 24px">
-    Before you send: on Bitcoin, Litecoin, Dogecoin, Bitcoin Cash and Navio,
-    hodl can't spend its own change yet. Change counts in your balance, but to
-    spend it you must restore the seed in another wallet, on hodl's derivation
-    path. Dogecoin and Bitcoin Cash fees also come out too low, so those sends
-    can be slow to confirm or be refused. Sends to P2SH addresses on Dogecoin
-    (<code>9…</code> or <code>A…</code>) and Bitcoin Cash
-    (<code>bitcoincash:p…</code>) fail at signing, and no coins move. Ethereum
-    and BSC balances show at most about 18.4 coins, per account and in total
-    across accounts, and hodl refuses to send more than that at once.
+    Before you send: hodl shows the recipient, amount, fee and total, and signs
+    only when you press <kbd>y</kbd>. No Ethereum or BSC send has been tried on
+    a live network yet. Sends to P2SH addresses on Dogecoin (<code>9…</code> or
+    <code>A…</code>) and Bitcoin Cash (<code>bitcoincash:p…</code>) are refused,
+    and no coins move. Ethereum and BSC balances show at most about 18.4 coins,
+    per account and in total across accounts, and hodl refuses to send more than
+    that at once.
   </p>
 
   <div class="chains">
@@ -469,7 +473,8 @@ meta-->
       <div class="sym">NAV · slip-44 130</div>
       <div class="name">Navio</div>
       <div class="meta">
-        Electrum · BIP-84 native segwit · transparent side only, no BLSCT yet
+        Electrum · BIP-84 native segwit · transparent side only, no sending or
+        BLSCT yet
       </div>
     </div>
     <div class="chain tier1">
