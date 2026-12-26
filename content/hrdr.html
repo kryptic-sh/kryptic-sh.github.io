@@ -69,52 +69,29 @@ meta-->
     color: transparent;
   }
 
-  /* agent-session mock */
-  .u-prompt {
-    color: var(--fg);
-    font-weight: 700;
+  /* screenshot figures */
+  .shot {
+    margin: 40px 0 0;
   }
-  .u-prompt::before {
-    content: '› ';
-    color: var(--accent);
+  .shot.before-agents {
+    margin-bottom: 24px;
   }
-  .tool {
-    color: var(--blue);
+  .shot a {
+    display: block;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    overflow: hidden;
   }
-  .tool::before {
-    content: '● ';
+  .shot img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .shot figcaption {
+    margin-top: 10px;
     color: var(--fg-muted);
-  }
-  .tool .arg {
-    color: var(--fg-dim);
-    font-weight: 400;
-  }
-  .diff-add {
-    color: var(--green);
-  }
-  .diff-del {
-    color: var(--pink);
-  }
-  .status-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
-    background: #0d1016;
-    border-top: 1px solid var(--border);
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--fg-dim);
-  }
-  .status-bar .mode-badge {
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-weight: 700;
-    padding: 4px 14px;
-    letter-spacing: 0.08em;
-  }
-  .status-bar .right {
-    margin-left: auto;
   }
 
   /* built-in agent cards */
@@ -197,34 +174,16 @@ meta-->
     <a class="btn" href="#why">why hrdr ↓</a>
   </div>
 
-  <div class="terminal">
-    <div class="bar">
-      <span class="dot r"></span><span class="dot y"></span
-      ><span class="dot g"></span>
-      <span class="title">hrdr — ~/code/api</span>
-    </div>
-    <pre><span class="u-prompt">add a --json flag to the status command</span>
-
-<span class="tool">read <span class="arg">src/cli.rs</span></span>
-<span class="tool">shell <span class="arg">rg -n "fn status" src/</span></span>
-<span class="tool">edit <span class="arg">src/cli.rs</span></span>
-  <span class="diff-del">- pub struct StatusArgs {}</span>
-  <span class="diff-add">+ pub struct StatusArgs {</span>
-  <span class="diff-add">+     /// Emit machine-readable JSON</span>
-  <span class="diff-add">+     #[arg(long)]</span>
-  <span class="diff-add">+     pub json: bool,</span>
-  <span class="diff-add">+ }</span>
-<span class="tool">shell <span class="arg">cargo test --quiet</span></span>
-  <span class="dim">test result: ok. 42 passed; 0 failed</span>
-
-<span class="c-green">✔</span> Added <span class="ok">--json</span> to the status
-command — serializes via serde_json, tests pass.</pre>
-    <div class="status-bar">
-      <span class="mode-badge">READY</span>
-      <span>Enter send · @file attach · / and : commands</span>
-      <span class="right">12.4k of 200k</span>
-    </div>
-  </div>
+  <figure class="shot">
+    <a href="/projects/hrdr/tui.png"
+      ><img
+        src="/projects/hrdr/tui.png"
+        width="1280"
+        height="990"
+        alt="hrdr's terminal UI: asked why a test fails, it read two files, ran the tests and explained the cause with a table and a one-line fix"
+    /></a>
+    <figcaption>hrdr's TUI. A demo session with a scripted model.</figcaption>
+  </figure>
 </header>
 
 <section id="why">
@@ -396,6 +355,20 @@ command — serializes via serde_json, tests pass.</pre>
     Markdown files — <code>.hrdr/agents/</code>, and Claude Code
     (<code>.claude/agents/</code>) and opencode locations work as-is.
   </p>
+  <figure class="shot before-agents">
+    <a href="/projects/hrdr/sub-agents.png"
+      ><img
+        src="/projects/hrdr/sub-agents.png"
+        width="1280"
+        height="1066"
+        loading="lazy"
+        alt="hrdr's terminal UI with a to-do list and two sub-agents working in parallel"
+    /></a>
+    <figcaption>
+      Two sub-agents run in parallel while the main session tracks its to-do
+      list.
+    </figcaption>
+  </figure>
   <div class="agents">
     <div class="agent">
       <div class="agent-name">explorer</div>
