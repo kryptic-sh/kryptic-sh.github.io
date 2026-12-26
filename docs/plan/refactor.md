@@ -92,7 +92,7 @@ HTML and CSS:
 - 33 inline `style` attributes
   (`grep -o 'style="[^"]*"' content/*.html | wc -l`). Most are two repeats: the
   second tagline (15) and the section lead (8).
-- The terminal title bar is written out 56 times
+- The terminal title bar is written out 54 times
   (`grep -o 'class="dot r"' content/*.html | wc -l`).
 - inbx, pikr and hodl carry their own copy of the `.terminal` frame.
 - `.cmds` and `.table-wrap` are copied in gatr, hudr, krypt and tmxr.

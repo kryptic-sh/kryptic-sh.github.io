@@ -3,7 +3,7 @@
   "slug": "hudr",
   "repo": "hudr",
   "title": "hudr — fast, zero-fork, cross-platform LLM statusline renderer. Rust.",
-  "description": "hudr — a fast (<2 ms), zero-fork, cross-platform LLM statusline renderer in Rust. Reads harness JSON from stdin, resolves .git metadata directly from disk, and renders a TokyoNight status bar for Antigravity CLI, Claude Code, hrdr, and Codex CLI.",
+  "description": "hudr — a fast, zero-fork, cross-platform LLM statusline renderer in Rust. Reads harness JSON from stdin, resolves .git metadata directly from disk, and renders a TokyoNight status bar with context and quota gauges for Antigravity CLI, Claude Code, and hrdr. Syncs Codex CLI's own status line from the same config.",
   "keywords": "hudr, statusline, llm statusline, antigravity cli, claude code, codex cli, hrdr, rust, terminal, tokyo night, zero-fork, kryptic",
   "accent": "#7dcfff",
   "og_image": "/og-image.png",
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "hudr",
-    "description": "Fast (<2 ms), zero-fork, cross-platform LLM statusline renderer in Rust configured via ~/.config/hudr/config.toml.",
+    "description": "Fast, zero-fork, cross-platform LLM statusline renderer in Rust configured via ~/.config/hudr/config.toml.",
     "url": "https://www.kryptic.sh/projects/hudr/",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
@@ -100,22 +100,18 @@ meta-->
     border-radius: 8px;
     overflow-x: auto;
   }
-  .hud-bar {
-    display: inline-block;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: #1a1b26;
-    border: 1px solid var(--border-strong);
+
+  /* The image is one wide strip of small text: let it outgrow the text column,
+     and scroll sideways rather than shrink past reading on a narrow screen. */
+  .shot.wide {
+    margin-inline: calc(50% - min(50vw - 24px, 720px));
   }
-  .ctx-fill {
-    background: #3d59a1;
-    color: #c0caf5;
-    padding: 0 2px;
+  .shot.wide a {
+    overflow-x: auto;
   }
-  .ctx-empty {
-    background: #292e42;
-    color: #565f89;
-    padding: 0 2px;
+  .shot.wide img {
+    width: 100%;
+    min-width: 1100px;
   }
 </style>
 <!--/head-->
@@ -132,7 +128,7 @@ meta-->
     <span class="grad">every LLM harness.</span>
   </h1>
   <p class="tagline">
-    Fast (&lt;2 ms), zero-fork, cross-platform statusline renderer in Rust.
+    Fast, zero-fork, cross-platform statusline renderer for LLM tools, in Rust.
   </p>
   <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
     Reads harness JSON from <code>stdin</code>, resolves Git branches, worktrees
@@ -149,28 +145,23 @@ meta-->
     <a class="btn" href="#install">install ↓</a>
   </div>
 
-  <div class="terminal">
-    <div class="bar">
-      <span class="dot r"></span><span class="dot y"></span
-      ><span class="dot g"></span>
-      <span class="title">hudr — preview</span>
-    </div>
-    <pre><span class="ok">$</span> hudr preview --harness agy
-<span class="dim">[Antigravity CLI (normal)]</span>
-<span class="hud-bar"><span class="c-blue">hudr</span> <span class="dim">|</span> <span class="c-green">main</span> <span class="dim">|</span> <span class="c-cyan">↓ 182.4k</span> <span class="dim">|</span> <span class="c-purple">↑ 11.4k</span> <span class="dim">|</span> <span class="ctx-fill"> 84.2</span><span class="ctx-empty">k of 1m </span> <span class="dim">|</span> <span class="c-orange">Gemini 4 Argon</span> <span class="dim">|</span> <span class="c-teal">medium</span> <span class="dim">|</span> <span class="c-green">94%</span></span>
-
-<span class="ok">$</span> hudr codex sync
-synced Codex status_line -&gt; ~/.codex/config.toml
-
-<span class="ok">$</span> hudr doctor
-config: ~/.config/hudr/config.toml (found, valid)
-git: branch 'main' (48 us)</pre>
-  </div>
+  <figure class="shot wide">
+    <a href="/projects/hudr/preview.png"
+      ><img
+        src="/projects/hudr/preview.png"
+        width="1840"
+        height="320"
+        alt="hudr preview in a terminal: status lines for Antigravity CLI, Claude Code, hrdr and Codex CLI, with model, effort, directory and branch on the left and token counts, a context gauge and, where sent, quota gauges on the right; a narrow 60-column line keeps only directory, branch and the context gauge"
+    /></a>
+    <figcaption>
+      <code>hudr preview</code>: built-in sample payloads, default config.
+    </figcaption>
+  </figure>
 </header>
 
 <section id="why">
   <h2>why</h2>
-  <h3>Shell scripts with <code>jq</code> and <code>git</code> burn 200 ms a turn.</h3>
+  <h3>No shell script, no <code>jq</code>, no <code>git</code> per render.</h3>
   <div class="grid">
     <div class="feat">
       <div class="icon">01 — SPEED</div>
@@ -178,7 +169,7 @@ git: branch 'main' (48 us)</pre>
       <p>
         Pure Rust (<code>#![forbid(unsafe_code)]</code>) with no subprocess
         spawns — <code>std::process::Command::new</code> is banned at lint time.
-        51 µs p50 in-process on standard repos; 303 µs on a 10,000-line
+        ~51 µs p50 in-process; ~303 µs on a 10,000-line
         <code>packed-refs</code>.
       </p>
     </div>
@@ -186,28 +177,37 @@ git: branch 'main' (48 us)</pre>
       <div class="icon">02 — GIT</div>
       <h4>Direct disk <code>.git</code> reader</h4>
       <p>
-        Reads <code>.git/HEAD</code>, linked worktrees and submodules
-        (<code>gitdir:</code> and <code>commondir</code>), loose and peeled
-        <code>packed-refs</code> tags, and rebase/merge/bisect state without
-        ever executing <code>git</code>.
+        Reads <code>.git/HEAD</code>, linked worktrees and submodules (<code
+          >gitdir:</code
+        >
+        and <code>commondir</code>) without ever executing <code>git</code>. Opt
+        in to show tags on a detached <code>HEAD</code>, the worktree name, and
+        rebase/merge/bisect state.
       </p>
     </div>
     <div class="feat">
       <div class="icon">03 — BAR</div>
-      <h4>Two-run context gauge</h4>
+      <h4>Context and quota gauges</h4>
       <p>
-        Renders a filled/empty background bar across the token readout with
-        configurable warn and critical thresholds, <code>hrdr</code> compaction
-        triggers, and a readable plain fallback under <code>$NO_COLOR</code>.
+        The token readout doubles as a fill bar with configurable warn and
+        critical thresholds. Every quota window the harness sends gets its own
+        labelled gauge, draining as you spend it, or filling with
+        <code>gauge = "used"</code>. With one or two windows, each also shows
+        its reset time; with more, none does. A tight line keeps the one with
+        the least left for your model. Plain text under <code>$NO_COLOR</code>.
       </p>
     </div>
     <div class="feat">
       <div class="icon">04 — LAYOUT</div>
-      <h4>Width-adaptive truncation</h4>
+      <h4>Split, two-line, or your own rows</h4>
       <p>
-        Measures true <code>unicode-width</code> display columns (CJK, emoji,
-        combining marks) against <code>terminal_width</code>, dropping
-        low-priority segments first or wrapping cleanly onto multiple lines.
+        The default <code>split</code> puts model and workspace on the left,
+        tokens and gauges on the right. Pick <code>two-line</code>, or list
+        <code>left</code> and <code>right</code> per row, in
+        <code>config.toml</code> or a <code>layout.toml</code> beside it. When
+        it gets narrow, low-priority segments drop first, or the row wraps.
+        Width is measured in display columns, so CJK, emoji, and combining marks
+        keep the bar aligned.
       </p>
     </div>
     <div class="feat">
@@ -225,8 +225,9 @@ git: branch 'main' (48 us)</pre>
       <h4>Hardened at every boundary</h4>
       <p>
         Bounded reads on <code>stdin</code>, configs, and <code>.git</code>
-        files, plus C0/C1/CSI/OSC/BiDi escape stripping on untrusted branch
-        names, directory paths, and model labels.
+        files. Terminal control and BiDi override characters are stripped from
+        branch names, directory paths, and model labels. A payload field of the
+        wrong type is dropped, not fatal.
       </p>
     </div>
   </div>
@@ -241,26 +242,27 @@ git: branch 'main' (48 us)</pre>
         <td>Antigravity CLI (agy)</td>
         <td>
           Detects <code>product: "antigravity"</code>; renders
-          <code>model.effort</code> (stripping duplicate effort suffixes),
-          tightest <code>quota</code>, active <code>subagents</code>,
-          <code>task_count</code>, and live <code>terminal_width</code>.
+          <code>model.effort</code> (stripping duplicate effort suffixes), every
+          <code>quota</code> bucket (Gemini and third-party models, 5-hour and
+          weekly), running <code>subagents</code>, <code>task_count</code>, and
+          live <code>terminal_width</code>.
         </td>
       </tr>
       <tr>
         <td>Claude Code</td>
         <td>
-          Reads stdin JSON and falls back to
-          <code>${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json</code> for
-          <code>effortLevel</code> when omitted from the payload.
+          Reads the live <code>effort.level</code>, <code>context_window</code>
+          (gauged against the auto-compact window), 5-hour and 7-day
+          <code>rate_limits</code> with reset times, and <code>cost</code>.
         </td>
       </tr>
       <tr>
         <td>hrdr</td>
         <td>
-          Native ingestion of <code>StatusInputs</code> fields:
+          Native ingestion of its status payload:
           <code>provider://model</code>, <code>auto_compact_at</code> critical
-          threshold, <code>sandbox</code>, <code>session</code>, and
-          <code>ttft</code>.
+          threshold, <code>sandbox</code>, <code>session</code>,
+          <code>ttft</code>, and running background commands.
         </td>
       </tr>
       <tr>
@@ -278,14 +280,15 @@ git: branch 'main' (48 us)</pre>
         <td>hudr preview</td>
         <td>
           Renders built-in sample payloads (normal, warn, compaction-critical,
-          narrow 60-col) using your live <code>~/.config/hudr/config.toml</code>.
+          narrow 60-col) using your live
+          <code>~/.config/hudr/config.toml</code>.
         </td>
       </tr>
       <tr>
         <td>hudr doctor</td>
         <td>
-          Validates config, times local <code>.git</code> discovery in
-          microseconds, and inspects Antigravity, Claude, Codex, and
+          Validates config and layout, times local <code>.git</code> discovery
+          in microseconds, and inspects Antigravity, Claude, Codex, and
           <code>hrdr</code> setup read-only.
         </td>
       </tr>
@@ -323,14 +326,14 @@ git: branch 'main' (48 us)</pre>
     <pre class="install-code"><span class="cm"># Arch (AUR)</span>
 <span class="ok">$</span> paru -S hudr-bin
 
-<span class="cm"># macOS (Homebrew tap)</span>
+<span class="cm"># macOS, Apple Silicon (Homebrew tap)</span>
 <span class="ok">$</span> brew install kryptic-sh/tap/hudr
 
 <span class="cm"># Windows (Scoop)</span>
 <span class="ok">$</span> scoop bucket add kryptic-sh https://github.com/kryptic-sh/scoop-bucket
 <span class="ok">$</span> scoop install kryptic-sh/hudr
 
-<span class="cm"># any platform (crates.io)</span>
+<span class="cm"># any platform with Rust 1.95+ (crates.io)</span>
 <span class="ok">$</span> cargo install hudr
 
 <span class="cm"># Debian/Ubuntu, Fedora, Alpine: .deb / .rpm / .apk on the release page</span></pre>
