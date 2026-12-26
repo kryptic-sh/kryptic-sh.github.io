@@ -2,15 +2,16 @@
 {
   "slug": "gatr",
   "repo": "gatr",
-  "title": "gatr — one machine-wide lock between agent work and performance measurements. Rust.",
-  "description": "gatr — a native Rust readers/writer lock shared by every coding agent on a machine: heavy jobs share it, a performance measurement takes it alone, and low compute (gaming) mode holds agent work to a couple of CPU cores. Linux, macOS, Windows.",
-  "keywords": "gatr, lock, readers writer lock, coding agents, claude code, codex, opencode, benchmark, performance measurement, gaming mode, low compute mode, flock, rust, kryptic",
+  "title": "gatr — share one machine between many coding agents. Rust.",
+  "description": "gatr lets AI coding agents share one computer: put it in front of heavy commands and it decides how many run at once. A fair queue with priorities, a GPU lock, benchmarks that run alone, and a low compute (gaming) mode. Native Rust for Linux, macOS and Windows.",
+  "keywords": "gatr, job queue, job scheduler, coding agents, claude code, codex, opencode, gpu lock, benchmark, performance measurement, gaming mode, low compute mode, file lock, flock, rust, kryptic",
   "accent": "#73daca",
   "og_image": "/og-image.png",
   "nav": [
     { "href": "#why", "label": "why" },
-    { "href": "#commands", "label": "commands" },
-    { "href": "#benchmarks", "label": "benchmarks" },
+    { "href": "#sizes", "label": "sizes" },
+    { "href": "#status", "label": "status" },
+    { "href": "#agents", "label": "agents" },
     { "href": "#install", "label": "install" },
     {
       "href": "https://github.com/kryptic-sh/gatr/blob/main/CHANGELOG.md",
@@ -22,7 +23,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "gatr",
-    "description": "Machine-wide readers/writer lock between heavy agent work and performance measurements, with a low compute (gaming) mode. Native Rust.",
+    "description": "Lets AI coding agents share one computer: job sizes, a fair queue with priorities, a GPU lock, benchmarks that run alone, and a low compute (gaming) mode. Native Rust.",
     "url": "https://www.kryptic.sh/projects/gatr/",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
@@ -70,7 +71,7 @@ meta-->
     color: transparent;
   }
 
-  /* command, exit status & benchmark tables */
+  /* job sizes */
   .cmds {
     width: 100%;
     border-collapse: collapse;
@@ -101,17 +102,30 @@ meta-->
     color: var(--fg-dim);
     font-family: var(--sans);
   }
-  .cmds.bench td {
-    white-space: nowrap;
-  }
-  .cmds.bench td:last-child {
-    font-family: var(--mono);
-  }
   .table-wrap {
     background: var(--bg-alt);
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow-x: auto;
+  }
+
+  /* the status sample: small enough for its long lines to fit the column */
+  .terminal pre.wide {
+    font-size: 11.5px;
+  }
+
+  .feat code,
+  .install-note code {
+    white-space: nowrap;
+  }
+
+  .rules {
+    color: var(--fg-dim);
+    margin: 0;
+    padding-left: 22px;
+  }
+  .rules li {
+    margin-bottom: 6px;
   }
 </style>
 <!--/head-->
@@ -124,19 +138,24 @@ meta-->
     <span class="badge">Linux · macOS · Windows</span>
   </div>
   <h1>
-    One lock,<br />
-    <span class="grad">every coding agent.</span>
+    Many agents,<br />
+    <span class="grad">one machine.</span>
   </h1>
   <p class="tagline">
-    A machine-wide readers/writer lock between heavy agent work and performance
-    measurements. Native Rust.
+    Lets AI coding agents share your computer: heavy work takes turns, and
+    benchmarks run alone.
   </p>
   <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
-    Any number of builds, test suites and fuzzers share the machine as
-    <code>gatr job</code>. A measurement run as <code>gatr perf</code> takes the
-    lock alone: new jobs wait, running ones drain, the measurement runs, the
-    lock is released. Claude Code, Codex, opencode and every other harness
-    running under one user's home share the same lock.
+    Agents that build and test at the same time slow each other down, can run
+    the computer out of memory, and spoil each other's benchmarks. Put
+    <code>gatr</code> in front of the heavy commands, and it decides how many of
+    them run at once. It works with Claude Code, Codex, opencode, Cursor and
+    anything else that can run a command.
+  </p>
+  <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
+    To start, <a href="#install">install it</a> and
+    <a href="#agents">paste the rules</a> into your agents' instructions. They
+    do the rest. You say it like "gator".
   </p>
 
   <div class="cta">
@@ -152,292 +171,271 @@ meta-->
       ><span class="dot g"></span>
       <span class="title">gatr — usage</span>
     </div>
-    <pre><span class="cm"># heavy work: any number at once, waits while a measurement runs</span>
-<span class="ok">$</span> gatr job --what "clippy" -- cargo clippy --all-targets
+    <pre><span class="cm"># heavy work: say what it costs, small, medium or large</span>
+<span class="ok">$</span> gatr job --size medium --what "clippy" -- cargo clippy
+<span class="ok">$</span> gatr job --size large --what "cargo test" -- cargo test
 
-<span class="cm"># a measurement: new jobs wait, running ones drain, then it runs alone</span>
-<span class="ok">$</span> gatr perf --what "startup, A vs B" --expires 30 -- ./bench.sh
+<span class="cm"># needed soon: goes before waiting jobs of a lower priority</span>
+<span class="ok">$</span> gatr job --size large --priority high -- cargo test
 
-<span class="cm"># hand the machine back: jobs at lowest priority, measurements refused</span>
+<span class="cm"># uses the graphics card: no two such jobs run at once</span>
+<span class="ok">$</span> gatr job --size medium --gpu -- ./gpu-tests.sh
+
+<span class="cm"># a benchmark: waits until no job runs, then runs alone</span>
+<span class="ok">$</span> gatr perf --what "bench A vs B" -- ./bench.sh
+
+<span class="cm"># you want the machine for yourself, and later give it back</span>
 <span class="ok">$</span> gatr mode gaming
-<span class="ok">$</span> gatr status</pre>
+<span class="ok">$</span> gatr mode normal</pre>
   </div>
 </header>
 
 <section id="why">
   <h2>why</h2>
-  <h3>A timing taken beside another agent's build measures that build.</h3>
+  <h3>Every agent acts as if it had the machine to itself.</h3>
   <div class="grid">
     <div class="feat">
-      <div class="icon">01 — LOCK</div>
-      <h4>Jobs share, measurements own</h4>
+      <div class="icon">01 — SIZES</div>
+      <h4>Only so many at once</h4>
       <p>
-        Heavy work registers as a reader for as long as its command runs, and so
-        does everything it starts that keeps the inherited lock. A measurement
-        is the writer: it stops new jobs, waits for the running ones to drain,
-        runs alone, and releases on exit, failure or interrupt.
+        Each job is small, medium or large. Medium and large jobs each have a
+        limit and a queue of their own, so waiting test suites never hold up a
+        linter. The limits follow from your CPUs and memory.
       </p>
     </div>
     <div class="feat">
-      <div class="icon">02 — KERNEL</div>
-      <h4>No stale locks, ever</h4>
+      <div class="icon">02 — QUEUE</div>
+      <h4>A fair queue</h4>
       <p>
-        Built on the operating system's own advisory file locks (<code
-          >flock</code
+        Urgent work goes first with <code>--priority high</code>. Otherwise the
+        sessions, one for each running agent, take turns: ten jobs of one do not
+        hold up another's first. gatr knows the sessions of Claude Code and
+        Gemini CLI. For other agents, set
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/commands.md#environment-variables"
+          ><code>GATR_SESSION</code></a
+        >, or they take turns by repository.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">03 — BENCHMARKS</div>
+      <h4>Benchmarks run alone</h4>
+      <p>
+        A timing taken beside another agent's build measures that build too.
+        <code>gatr perf</code> holds new jobs back until it is done, and waits
+        for the running ones to finish. If they take longer than
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/commands.md#gatr-perf"
+          >30 minutes</a
+        >, it gives up without measuring. It does not hold back the other
+        programs on your desktop.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">04 — GPU</div>
+      <h4>One graphics card, one job</h4>
+      <p>
+        Two jobs on one card can run it out of memory. <code>--gpu</code> takes
+        every card, so no other <code>--gpu</code> job runs beside it.
+        <code>--gpu=card0</code> takes just one, by a
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/gpu-lock.md#names"
+          >name your agents agree on</a
+        >, so jobs on different cards can run side by side. A game, or a command
+        without the flag, can still use the card.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">05 — GAMING</div>
+      <h4>Your machine back, in one command</h4>
+      <p>
+        <code>gatr mode gaming</code> turns on low compute mode: at most 1
+        medium and 1 large job at a time, every job at the lowest priority, and
+        on Linux and Windows all on the same 2 CPUs. Running jobs are slowed
+        down, not stopped. New and waiting benchmarks and GPU jobs are refused.
+        <code>gatr mode normal</code> ends it, but on Linux and macOS jobs that
+        ran meanwhile
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/low-compute-mode.md#turning-it-off"
+          >keep the low priority</a
         >
-        on Unix, <code>LockFileEx</code> on Windows), which the kernel frees the
-        moment their holder exits, however it exits. A killed measurement never
-        holds anyone up, and a running job is never mistaken for a dead one.
+        until they end.
       </p>
     </div>
     <div class="feat">
-      <div class="icon">03 — GAMING</div>
-      <h4>Low compute mode</h4>
+      <div class="icon">06 — DESKTOP</div>
+      <h4>The desktop stays usable</h4>
       <p>
-        <code>gatr mode low-compute</code> (or <code>gaming</code>) holds every
-        job at the lowest priority, pinned to 2 CPUs where the OS allows it, and
-        caps <code>CARGO_BUILD_JOBS</code>, <code>MAKEFLAGS</code> and friends.
-        Jobs already running follow the mode too. Measurements are refused until
-        <code>gatr mode normal</code>.
+        Medium and large jobs run at a lower priority than your own programs. On
+        Linux and Windows with 9 CPUs or more, jobs also leave some of them
+        free. macOS cannot keep a program to some of the CPUs, so jobs run on
+        all of them there.
       </p>
     </div>
     <div class="feat">
-      <div class="icon">04 — NATIVE</div>
-      <h4>Linux, macOS and Windows</h4>
+      <div class="icon">07 — CRASHES</div>
+      <h4>Nothing gets stuck behind a crash</h4>
       <p>
-        Affinity, niceness and I/O priority on Linux; niceness and the
-        background band on macOS; a Job Object with Idle priority and CPU
-        affinity on Windows. Limits are set on <code>gatr</code> itself and
-        inherited, never applied by wrapping the command in <code>nice</code>.
+        The locks are the operating system's own, which frees them when a
+        process ends, however it ends. They need a local disk: if
+        <code>gatr</code> warns that its state directory is on a network
+        filesystem, set
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/locking.md#network-filesystems"
+          ><code>GATR_DIR</code></a
+        >
+        to a local one.
       </p>
     </div>
     <div class="feat">
-      <div class="icon">05 — SPEED</div>
-      <h4>A native replacement</h4>
+      <div class="icon">08 — SETUP</div>
+      <h4>No server, no config file</h4>
       <p>
-        Replaces the bash and PowerShell <code>agent-lock</code> scripts.
-        <code>gatr status</code> with 50 running jobs took 500.0 ± 70.8 µs
-        against the script's 12728.6 ± 457.9 µs: 25.5x faster.
+        Every <code>gatr</code> command you run on one machine shares the same
+        lock, whichever agent or terminal it comes from. WSL, virtual machines
+        and containers with a home of their own
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/locking.md#where-the-lock-does-not-reach"
+          >have their own</a
+        >. No root or Administrator rights needed.
       </p>
     </div>
     <div class="feat">
-      <div class="icon">06 — SAFE</div>
-      <h4>Hardened where it counts</h4>
+      <div class="icon">09 — SPEED</div>
+      <h4>About a millisecond per command</h4>
       <p>
-        Every process is checked to be the one found before its limits change,
-        <code>status</code> strips control characters and direction overrides
-        from what jobs recorded, and a state directory on NFS, SMB or FUSE gets
-        a warning on every call.
+        <code>gatr job -- true</code> took 0.7 ms with version 0.1.0 on Linux
+        with a Ryzen 9 9950X3D. Later versions have not been measured yet. The
+        <a
+          href="https://github.com/kryptic-sh/gatr/blob/main/docs/benchmarks.md"
+          >benchmarks</a
+        >
+        have the details.
       </p>
     </div>
   </div>
 </section>
 
-<section id="commands">
-  <h2>commands</h2>
-  <h3>One lock, one state directory, every harness.</h3>
+<section id="sizes">
+  <h2>sizes</h2>
+  <h3>Say what a job costs. gatr does the rest.</h3>
   <div class="table-wrap">
     <table class="cmds">
       <tr>
-        <td>gatr job -- CMD</td>
-        <td>
-          Runs heavy work. Any number of jobs run at once; a job waits while a
-          measurement holds the lock, and then runs.
-        </td>
+        <th scope="col">--size</th>
+        <th scope="col">use it for</th>
+        <th scope="col">at once, on 32 CPUs</th>
       </tr>
       <tr>
-        <td>gatr perf -- CMD</td>
-        <td>
-          Takes the lock, waits for running jobs to drain, runs the command
-          alone, and releases the lock. Gives up after <code>--drain</code>
-          minutes with jobs still running, naming them; holds for
-          <code>--expires</code> minutes.
-        </td>
+        <td>small</td>
+        <td>a formatter, a docs change</td>
+        <td>any number</td>
       </tr>
       <tr>
-        <td>gatr perf-acquire</td>
-        <td>
-          Takes the lock the same way for a measurement that spans several
-          commands, and prints its id. Run those commands with
-          <code>GATR_PERF_ID</code> set.
-        </td>
+        <td>medium</td>
+        <td>a linter, a build or the tests of one package</td>
+        <td>7</td>
       </tr>
       <tr>
-        <td>gatr perf-extend ID</td>
-        <td>
-          Moves the lock's expiry to <code>--expires</code> minutes from now.
-        </td>
-      </tr>
-      <tr>
-        <td>gatr perf-release ID</td>
-        <td>
-          Releases it, and returns once the lock is free. If the holder has not
-          let go within 30 seconds (it is stopped or hung), it says so and exits
-          2.
-        </td>
-      </tr>
-      <tr>
-        <td>gatr status</td>
-        <td>
-          Shows the mode, who holds the measurement lock, and the running jobs;
-          <code>--json</code> prints the same as one JSON object.
-        </td>
-      </tr>
-      <tr>
-        <td>gatr clean</td>
-        <td>
-          Removes what processes that ended left behind. Nothing else ever needs
-          it: the next measurement removes what it finds ended.
-        </td>
-      </tr>
-      <tr>
-        <td>gatr mode</td>
-        <td>
-          Prints <code>normal</code> or <code>low-compute</code>;
-          <code>mode low-compute</code> (or <code>gaming</code>) and
-          <code>mode normal</code> switch it.
-        </td>
+        <td>large</td>
+        <td>a full test suite, a workspace build</td>
+        <td>3</td>
       </tr>
     </table>
   </div>
   <p class="install-note" style="margin-top: 24px">
-    State lives in <code>$GATR_DIR</code>, by default
-    <code>~/.cache/gatr</code> (<code>$XDG_CACHE_HOME/gatr</code> when that is
-    set, on Unix). <code>GATR_AGENT</code> and <code>GATR_SESSION</code> name
-    the agent and session <code>status</code> shows, and
-    <code>GATR_POLL</code> sets the seconds between looks while waiting.
-    <code>gatr --completions SHELL</code> and
-    <code>gatr --man</code>
-    write shell completions and the man page.
+    The limits are the defaults for 32 CPUs with 64 GB of memory; your machine
+    gets its own. Without <code>--size</code> a job is medium. Go by what the
+    command costs, not by its name: the test suite of a small project can be
+    medium. Set a limit yourself with <code>gatr limit large 2</code>, and go
+    back to the default with <code>gatr limit large off</code>.
+    <a
+      href="https://github.com/kryptic-sh/gatr/blob/main/docs/sizes-and-priority.md"
+      >More on sizes and priority →</a
+    >
   </p>
-
-  <div class="table-wrap" style="margin-top: 24px">
-    <table class="cmds">
-      <tr>
-        <td>command's own</td>
-        <td>
-          <code>job</code>, <code>perf</code>: the wrapped command's status
-          (128+N for a signal on Unix)
-        </td>
-      </tr>
-      <tr>
-        <td>126, 127</td>
-        <td>
-          <code>job</code>, <code>perf</code>: the command could not be started
-          (127: not found)
-        </td>
-      </tr>
-      <tr>
-        <td>2</td>
-        <td>usage error, or a gatr failure</td>
-      </tr>
-      <tr>
-        <td>3</td>
-        <td>
-          the measurement's lock lapsed before it was released, or
-          <code>ID</code> holds no lock
-        </td>
-      </tr>
-      <tr>
-        <td>4</td>
-        <td>
-          <code>perf</code>/<code>perf-acquire</code> gave up waiting for jobs;
-          nothing measured
-        </td>
-      </tr>
-      <tr>
-        <td>5</td>
-        <td>
-          <code>perf</code>/<code>perf-acquire</code> refused or gave up: low
-          compute mode is on
-        </td>
-      </tr>
-    </table>
-  </div>
 </section>
 
-<section id="benchmarks">
-  <h2>benchmarks</h2>
-  <h3>Against the bash <code>agent-lock</code> it replaces.</h3>
+<section id="status">
+  <h2>status</h2>
+  <h3>See what runs, and who waits for what.</h3>
   <p class="install-note">
-    Mean wall time per call, measured with
-    <a href="https://github.com/sharkdp/hyperfine">hyperfine</a>, each tool in a
-    state directory of its own. Every scenario ran twice, the order of the two
-    tools swapped between rounds; both rounds are shown as hyperfine printed
-    them. AMD Ryzen 9 9950X3D, Arch Linux (kernel 7.3.7-arch1-1, x86_64),
-    2026-12-07, release build of <code>gatr</code> 0.1.0. Load average (1, 5, 15
-    min) 12.65 9.70 5.24 at the start and 6.64 8.53 5.05 at the end: the perf
-    lock had just waited for two builds to finish, which the load average still
-    counted as the run began. Taken under the machine's perf lock, so no other
-    agent's heavy job ran meanwhile; the lock does not hold back desktop
-    applications or the OS. Windows and macOS have not been measured yet.
+    <code>gatr status</code> first says whether a new job would start now. Then
+    it lists the running jobs, and the queue with the next one first. Here two
+    sessions of Claude Code work on a machine with 16 CPUs: the security fix was
+    queued after the release build, but is urgent and goes first.
   </p>
-  <div class="table-wrap" style="margin-top: 24px">
-    <table class="cmds bench">
-      <tr>
-        <th>scenario</th>
-        <th>round</th>
-        <th>gatr</th>
-        <th>agent-lock</th>
-        <th>gatr is</th>
-      </tr>
-      <tr>
-        <td>job -- true</td>
-        <td>1</td>
-        <td>709.1 ± 82.8 µs</td>
-        <td>3288.3 ± 214.5 µs</td>
-        <td>4.6x faster</td>
-      </tr>
-      <tr>
-        <td>job -- true</td>
-        <td>2, order swapped</td>
-        <td>0.6 ± 0.1 ms</td>
-        <td>3.3 ± 0.2 ms</td>
-        <td>5.6x faster</td>
-      </tr>
-      <tr>
-        <td>status, no jobs</td>
-        <td>1</td>
-        <td>285.4 ± 41.6 µs</td>
-        <td>1583.3 ± 155.2 µs</td>
-        <td>5.5x faster</td>
-      </tr>
-      <tr>
-        <td>status, no jobs</td>
-        <td>2, order swapped</td>
-        <td>0.3 ± 0.0 ms</td>
-        <td>1.6 ± 0.2 ms</td>
-        <td>5.5x faster</td>
-      </tr>
-      <tr>
-        <td>perf -- true, no jobs</td>
-        <td>1</td>
-        <td>636.8 ± 214.7 µs</td>
-        <td>7002.1 ± 362.3 µs</td>
-        <td>11.0x faster</td>
-      </tr>
-      <tr>
-        <td>perf -- true, no jobs</td>
-        <td>2, order swapped</td>
-        <td>0.6 ± 0.1 ms</td>
-        <td>7.2 ± 1.5 ms</td>
-        <td>11.5x faster</td>
-      </tr>
-      <tr>
-        <td>status, 50 running jobs</td>
-        <td>1</td>
-        <td>500.0 ± 70.8 µs</td>
-        <td>12728.6 ± 457.9 µs</td>
-        <td>25.5x faster</td>
-      </tr>
-      <tr>
-        <td>status, 50 running jobs</td>
-        <td>2, order swapped</td>
-        <td>0.5 ± 0.1 ms</td>
-        <td>12.7 ± 0.4 ms</td>
-        <td>25.5x faster</td>
-      </tr>
-    </table>
+  <div class="terminal install-sample">
+    <div class="bar">
+      <span class="dot r"></span><span class="dot y"></span
+      ><span class="dot g"></span>
+      <span class="title">gatr status</span>
+    </div>
+    <pre class="wide"><span class="ok">$</span> gatr status
+Would a new job of yours start now, at normal priority?
+  small:  yes
+  medium: yes
+  large:  no, 2 waiting job(s) go before it
+  gpu:    no, a running job holds a graphics card
+mode: normal
+perf: free
+medium: 1 of 3 running (default), 0 waiting
+large: 1 of 1 running (default), 2 waiting
+gpu, every card: a job would wait; held for 18s by claude (session 8ab3e6) in api
+jobs: 3 running, 0 stale
+  YOURS  SIZE    PRIORITY  GPU         RUNS  WAITED  AGENT   SESSION  REPO  WHAT
+  yes    large   normal    -           35s   0s      claude  5f0c91   web   full test suite
+  -      medium  normal    -           21s   0s      claude  8ab3e6   api   clippy
+  -      small   normal    every card  18s   0s      claude  8ab3e6   api   render tests
+queue: 3 waiting, the next first (`gatr priority ID high|normal|low` moves one)
+  #  YOURS  SIZE         PRIORITY  GPU  WAITED  WAITS FOR      AGENT   SESSION  REPO  ID                               WHAT
+  1  -      large        high      -    8s      a large place  claude  8ab3e6   api   20261226T115554Z-pc-20-0c1fa14a  security fix
+  2  yes    large        normal    -    14s     #1             claude  5f0c91   web   20261226T115548Z-pc-17-7d731411  release build
+  3  yes    measurement  normal    -    3s      #2             claude  5f0c91   web   20261226T115559Z-pc-23-9e41a424  startup, A vs B</pre>
+  </div>
+  <p class="install-note" style="margin-top: 24px">
+    <code>gatr priority ID high</code> moves a waiting job up, and
+    <code>gatr status --json</code> has the same for scripts.
+    <a
+      href="https://github.com/kryptic-sh/gatr/blob/main/docs/commands.md#gatr-status"
+      >What each line means →</a
+    >
+  </p>
+</section>
+
+<section id="agents">
+  <h2>agents</h2>
+  <h3>It only works if they all use it.</h3>
+  <p class="install-note">
+    The README has a block of rules to paste into the instructions your agents
+    read: <code>AGENTS.md</code>, <code>CLAUDE.md</code>,
+    <code>.cursorrules</code> or the like, best the global ones. In short, it
+    tells them to:
+  </p>
+  <ul class="rules">
+    <li>
+      run builds, test suites and other heavy commands under
+      <code>gatr job</code>, with the size that fits, and light ones without it;
+    </li>
+    <li>
+      give each step (lint, build, test) a job of its own, so that others get
+      their turn in between;
+    </li>
+    <li>allow for a long wait, with a long timeout or in the background;</li>
+    <li>add <code>--gpu</code> to every job that uses the GPU;</li>
+    <li>keep <code>--priority high</code> for work that is really urgent;</li>
+    <li>build first, then run benchmarks under <code>gatr perf</code>;</li>
+    <li>
+      check <code>gatr mode</code> before heavy work, and never switch it
+      themselves.
+    </li>
+  </ul>
+  <div class="cta">
+    <a
+      class="btn primary"
+      href="https://github.com/kryptic-sh/gatr/blob/main/README.md#rules-for-your-agents"
+      >copy the rules →</a
+    >
   </div>
 </section>
 
@@ -466,17 +464,29 @@ meta-->
     <pre class="install-code"><span class="cm"># Arch (AUR)</span>
 <span class="ok">$</span> paru -S gatr-bin
 
-<span class="cm"># macOS (Homebrew tap)</span>
+<span class="cm"># macOS, Apple Silicon (Homebrew tap)</span>
 <span class="ok">$</span> brew install kryptic-sh/tap/gatr
 
 <span class="cm"># Windows (Scoop)</span>
 <span class="ok">$</span> scoop bucket add kryptic-sh https://github.com/kryptic-sh/scoop-bucket
 <span class="ok">$</span> scoop install kryptic-sh/gatr
 
-<span class="cm"># any platform (crates.io)</span>
+<span class="cm"># any platform with Rust 1.89+, Intel Macs too (crates.io)</span>
 <span class="ok">$</span> cargo install gatr
 
-<span class="cm"># Debian/Ubuntu, Fedora: .deb / .rpm and archives on the release page</span></pre>
+<span class="cm"># Debian/Ubuntu, Fedora, Alpine: .deb / .rpm / .apk on the release page</span></pre>
   </div>
+  <p class="install-note" style="margin-top: 24px">
+    Plain archives, shell completions, man pages and upgrading are in
+    <a href="https://github.com/kryptic-sh/gatr/blob/main/docs/installation.md"
+      >Installation</a
+    >, and every command, environment variable and exit status in
+    <a href="https://github.com/kryptic-sh/gatr/blob/main/docs/commands.md"
+      >Commands</a
+    >.
+    <a href="https://github.com/kryptic-sh/gatr/blob/main/docs/README.md"
+      >All docs →</a
+    >
+  </p>
 </section>
 <!--/body-->
