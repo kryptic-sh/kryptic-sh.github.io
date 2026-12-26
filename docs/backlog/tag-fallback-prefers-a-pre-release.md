@@ -10,6 +10,6 @@ included, and reads only the first 100 tags.
 It is dormant: every repository the site queries has a release (`gh api`,
 2026-12-24).
 
-Fix: sort a pre-release below its release. Do it after slice 7 of
-[plan 01](../plan/01-refactor.md), which keeps `semverKey` as it is and replaces
-`fetchTag`.
+Fix: sort a pre-release below its release. Do it after slice 7 of the
+[refactor plan](../plan/refactor.md), which keeps `semverKey` as it is and
+replaces `fetchTag`.

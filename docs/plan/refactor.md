@@ -1,4 +1,4 @@
-# 01 — Refactor: script, templates, styles and names
+# Refactor: script, templates, styles and names
 
 **Status:** planned, 2026-12-23, at the owner's request. Nothing is done.
 
