@@ -3,13 +3,14 @@
   "slug": "infr",
   "repo": "infr",
   "title": "infr — Rust LLM inference engine. Vulkan-first.",
-  "description": "infr — Rust LLM inference engine, Vulkan-first, with a native Metal backend, for Linux, macOS and Windows. Runs Llama, Qwen, Gemma, BitNet and DiffusionGemma GGUFs on any mainstream GPU with no CUDA and no llama.cpp underneath, streaming models that don't fit from disk through RAM to VRAM. OpenAI-compatible server with SSE streaming and tool calls.",
-  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, llama, qwen, qwen3, gemma, deepseek, bitnet, smollm3, ernie, moe, diffusion llm, weight streaming, paging, openai compatible, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
+  "description": "infr — Rust LLM inference engine, Vulkan-first, with a native Metal backend and CPU reference, for Linux, macOS and Windows. Runs Llama, Llama 4, SmolLM3, ERNIE 4.5, Qwen2/2.5, Qwen3, Qwen3.5/3.6, Gemma 3, Gemma 4, LFM3, DiffusionGemma, BitNet, Prism ML Bonsai and DeepSeek V1–V4 from GGUF, Hugging Face safetensors directories and ExLlamaV3 EXL3. Streams models that don't fit from disk through RAM to VRAM. OpenAI-compatible server with SSE streaming, tool calls and prefix-cached KV.",
+  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, safetensors, exl3, exllamav3, llama, llama4, qwen, qwen2, qwen3, qwen3.5, qwen3.6, gemma, gemma4, deepseek, deepseek-v4, bitnet, smollm3, ernie, lfm3, moe, bonsai, prism ml, q1_0, pq1_0, q2_0, pq2_0, ptq1_0, ternary, hadamard, turboquant, diffusion llm, weight streaming, paging, openai compatible, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
   "accent": "#c792ea",
   "og_image": "/og-image.png",
   "nav": [
     { "href": "#why", "label": "why" },
     { "href": "#models", "label": "models" },
+    { "href": "#perf", "label": "benchmarks" },
     { "href": "#install", "label": "install" },
     { "href": "https://github.com/kryptic-sh/infr", "label": "github" }
   ],
@@ -17,7 +18,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "infr",
-    "description": "Rust LLM inference engine, Vulkan-first, with a native Metal backend. Runs GGUF models on any mainstream GPU with no CUDA and no llama.cpp underneath, streams models that don't fit from disk through RAM to VRAM, and serves an OpenAI-compatible HTTP API with SSE streaming and tool calls.",
+    "description": "Rust LLM inference engine, Vulkan-first, with a native Metal backend and a CPU reference. Runs Llama, ERNIE, Qwen, Gemma, LFM3, DiffusionGemma, BitNet, Prism ML Bonsai and DeepSeek from GGUF, Hugging Face safetensors and ExLlamaV3 EXL3, streams models that don't fit from disk through RAM to VRAM, and serves an OpenAI-compatible HTTP API with SSE streaming, tool calls and prefix-cached KV.",
     "url": "https://www.kryptic.sh/projects/infr/",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
@@ -108,6 +109,57 @@ meta-->
     font-size: 12px;
     color: var(--fg-dim);
   }
+
+  /* benchmark tables */
+  .cmds {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .cmds td,
+  .cmds th {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    text-align: left;
+  }
+  .cmds th {
+    color: var(--fg-muted);
+    font-weight: normal;
+  }
+  .cmds tr:last-child td {
+    border-bottom: 0;
+  }
+  .cmds td:first-child {
+    color: var(--accent);
+    white-space: nowrap;
+    width: 1%;
+  }
+  .cmds td:last-child {
+    color: var(--fg-dim);
+    font-family: var(--sans);
+  }
+  .cmds.bench td {
+    white-space: nowrap;
+  }
+  .cmds.bench td:nth-child(n + 4) {
+    font-family: var(--mono);
+    text-align: right;
+  }
+  .cmds.bench th:nth-child(n + 4) {
+    text-align: right;
+  }
+  .cmds.bench td:last-child {
+    font-family: var(--mono);
+  }
+  .table-wrap {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+  }
 </style>
 <!--/head-->
 <!--body-->
@@ -132,8 +184,9 @@ meta-->
     <code>multi</code> / <code>bench</code> over one engine. OpenAI-compatible
     <code>/v1</code> API with SSE streaming and tool calls — a local backend for
     <a href="/projects/hrdr/">hrdr</a> or any other OpenAI-compatible client.
-    GPU work runs through Vulkan (<code>ash</code>, SPIR-V shaders) or Metal
-    (MSL shaders); everything around it is Rust.
+    GPU work runs through Vulkan (<code>ash</code>, SPIR-V shaders) or native
+    Metal (MSL shaders), with a CPU reference behind the same trait; everything
+    around it is Rust.
   </p>
 
   <div class="cta">
@@ -195,10 +248,11 @@ meta-->
       <h4>OpenAI-compatible server</h4>
       <p>
         <code>infr serve</code> — axum + SSE.
-        <code>/v1/chat/completions</code> and <code>/v1/models</code>, streaming
-        deltas, tool calls with <code>finish_reason: "tool_calls"</code> (a
-        forced <code>tool_choice</code> is grammar-constrained through
-        llguidance), and a KV cache reused across requests by common prefix.
+        <code>/v1/chat/completions</code>, <code>/v1/completions</code> and
+        <code>/v1/models</code>, streaming deltas, tool calls with
+        <code>finish_reason: "tool_calls"</code> (a forced
+        <code>tool_choice</code> is grammar-constrained through llguidance),
+        and a persistent KV cache reused across requests by common prefix.
         <code>/metrics</code> serves Prometheus counters,
         <code>/status</code> the same picture as JSON. Optional bearer auth
         (<code>INFR_API_KEY</code>) gates the <code>/v1</code> routes,
@@ -211,11 +265,11 @@ meta-->
       <div class="icon">04 — MODELS</div>
       <h4>Dense, MoE, hybrid, diffusion, ternary</h4>
       <p>
-        Llama, Llama 4 Scout, Qwen2/2.5, Qwen3 (dense + MoE), Gemma 3, Gemma 4
-        (dense + E2B + 26B-A4B MoE), Qwen3.5/3.6 hybrid gated-DeltaNet (dense +
-        MoE), DiffusionGemma block text-diffusion, BitNet b1.58 ternary weights,
-        and DeepSeek V1 / V2 (validated on MoE-16B and V2-Lite) — all on one
-        unified runner.
+        Llama, Llama 4 Scout, SmolLM3, ERNIE 4.5 (dense + MoE), Qwen2/2.5,
+        Qwen3 (dense + MoE), Qwen3.5/3.6 (dense + MoE), Gemma 3, Gemma 4
+        (dense + E2B + 26B-A4B MoE), LFM3, DiffusionGemma block text-diffusion,
+        BitNet b1.58, Prism ML Bonsai (1-bit + ternary) and DeepSeek V1–V4 —
+        all on one unified runner.
       </p>
     </div>
     <div class="feat">
@@ -225,7 +279,8 @@ meta-->
         Model refs match llama.cpp's <code>-hf</code>:
         <code>org/repo[:quant]</code>, quant default <code>Q4_K_M</code>. Models
         land in the standard HuggingFace Hub cache — one download, shared with
-        llama.cpp. Chat template comes from the GGUF's own
+        llama.cpp. A repo with no GGUF pulls its Hugging Face safetensors
+        directory instead. Chat template comes from the GGUF's own
         <code>tokenizer.chat_template</code>.
       </p>
     </div>
@@ -235,12 +290,9 @@ meta-->
       <p>
         <code>infr bench</code> matches <code>llama-bench</code>'s
         <code>-p/-n/-d/-r</code> flags; <code>infr compare --sweep</code> runs
-        both tools flag-for-flag across the models you give it. Against
-        llama.cpp on an RX 7900 XTX (2026-08-03 snapshot), prefill is the
-        strongest and reproducible half — <code>pp512</code> and
-        <code>pp4@d4096</code> each win 34 of 35 rows — and decode the narrower
-        win: <code>tg128</code> 31 of 35, <code>tg64@d4096</code> 26 of 35. The
-        full table names the losses too.
+        both tools flag-for-flag on the same device and driver and reports raw
+        <code>t/s</code> with the <code>infr/llama</code> ratio. The 2026-12-26
+        end-of-wave results are <a href="#perf">below</a>.
       </p>
     </div>
     <div class="feat">
@@ -263,8 +315,10 @@ meta-->
         layers as well as MoE experts, one expert at a time.
         <code>paging.cache</code> sizes (and forces) the VRAM tier,
         <code>paging.dram</code> the host tier; the paged expert cache is how a
-        37 GB Llama 4 Scout runs on a 24 GB card. The KV cache can be stored as
-        <code>q8_0</code> and can overflow to system RAM when VRAM runs out.
+        37 GB Llama 4 Scout runs on a 24 GB card. The KV cache can be
+        TurboQuant (<code>turbo2</code> / <code>turbo3</code> /
+        <code>turbo4</code>), <code>q8_0</code> or <code>q4_0</code>, and
+        overflows to system RAM when VRAM runs out.
       </p>
     </div>
     <div class="feat">
@@ -273,7 +327,8 @@ meta-->
       <p>
         Compute sits behind a <code>Backend</code> trait — Vulkan via ash +
         SPIR-V, native Metal via MSL, and the CPU reference. Weights behind
-        <code>WeightSource</code> — GGUF now, safetensors later.
+        <code>WeightSource</code> — GGUF, Hugging Face safetensors directories
+        and ExLlamaV3 EXL3.
       </p>
     </div>
     <div class="feat">
@@ -316,16 +371,58 @@ meta-->
 
 <section id="models">
   <h2>models</h2>
-  <h3>Dense, MoE, hybrid, diffusion. GGUF in, tokens out.</h3>
+  <h3>Dense, MoE, hybrid, diffusion. GGUF, safetensors, EXL3.</h3>
   <p style="color: var(--fg-muted); margin: 0 0 24px">
     All run on the Vulkan GPU backend unless noted. The chat template — turn
     markers, system prompt — is read from the GGUF's own
     <code>tokenizer.chat_template</code>. Fine-tunes on any of these backbones
-    run unchanged — Ornith-1.0 and Ternary-Bonsai both ride existing skeletons
-    with zero code changes. llama.cpp's <strong>Q2_0</strong> ternary weight
-    dtype (2.25 bpw) runs on the GPU too, with in-shader dequant and dp4a mmq.
+    run unchanged: Ornith-1.0 rides <code>qwen35</code> / <code>qwen35moe</code>,
+    and Prism ML's Bonsai and Ternary-Bonsai files run on existing skeletons.
+    GGUF covers every family below; Hugging Face safetensors directories
+    (unquantised F32 / F16 / BF16, one file or a sharded index) load for
+    <code>qwen2</code>, <code>qwen3</code> and <code>lfm3</code>; ExLlamaV3 EXL3
+    runs on the CPU backend and natively on a single Vulkan device; Prism ML's
+    1-bit <code>Q1_0</code> / <code>PQ1_0</code> and ternary
+    <code>Q2_0</code> / <code>PQ2_0</code> / <code>TQ1_0</code> /
+    <code>PTQ1_0</code> formats — with <code>prism.hadamard</code> folded
+    weights — dequantize in-shader on the GPU.
   </p>
   <div class="models">
+    <div class="model">
+      <div class="arch">format · gguf</div>
+      <div class="name">GGUF</div>
+      <div class="meta">
+        one file · k-quants, i-quants, legacy round, ternary, 1-bit · chat
+        template in-file
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">format · safetensors</div>
+      <div class="name">Hugging Face directory</div>
+      <div class="meta">
+        unquantised F32 / F16 / BF16 · one file or sharded index ·
+        <code>qwen2</code>, <code>qwen3</code>, <code>lfm3</code> · pickle
+        refused
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">format · exl3</div>
+      <div class="name">ExLlamaV3</div>
+      <div class="meta">
+        <code>qwen3</code> · CPU dequant to F16 at load, or native on one Vulkan
+        device · Metal refuses it for now
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">format · prism ml</div>
+      <div class="name">Bonsai 1-bit / ternary</div>
+      <div class="meta">
+        1-bit <code>Q1_0</code> / <code>PQ1_0</code> · ternary
+        <code>Q2_0</code> / <code>PQ2_0</code> / <code>TQ1_0</code> /
+        <code>PTQ1_0</code> · <code>prism.hadamard</code> folded weights ·
+        in-shader dequant + dp4a
+      </div>
+    </div>
     <div class="model">
       <div class="arch">gguf · llama</div>
       <div class="name">Llama</div>
@@ -349,7 +446,17 @@ meta-->
     <div class="model">
       <div class="arch">gguf · ernie4_5</div>
       <div class="name">ERNIE 4.5 (dense)</div>
-      <div class="meta">llama block · wide heads · MoE not yet</div>
+      <div class="meta">
+        llama block · wide heads (<code>attention.key_length</code>)
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · ernie4_5-moe</div>
+      <div class="name">ERNIE 4.5 MoE</div>
+      <div class="meta">
+        21B-A3B · softmax router + selection bias · shared expert · paged
+        experts
+      </div>
     </div>
     <div class="model">
       <div class="arch">gguf · qwen2</div>
@@ -359,7 +466,7 @@ meta-->
     <div class="model">
       <div class="arch">gguf · qwen3</div>
       <div class="name">Qwen3</div>
-      <div class="meta">dense · QK-norm</div>
+      <div class="meta">dense · QK-norm · YaRN rope scaling applied</div>
     </div>
     <div class="model">
       <div class="arch">gguf · qwen3moe</div>
@@ -395,8 +502,15 @@ meta-->
     </div>
     <div class="model">
       <div class="arch">gguf · qwen35moe</div>
-      <div class="name">Qwen3.6 MoE</div>
+      <div class="name">Qwen3.5 / Qwen3.6 MoE</div>
       <div class="meta">qwen35 skeleton + routed experts + shared expert</div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · lfm3</div>
+      <div class="name">LFM3</div>
+      <div class="meta">
+        gated short-convolution layers · head-gated SWA + full attention
+      </div>
     </div>
     <div class="model">
       <div class="arch">gguf · diffusion-gemma</div>
@@ -414,7 +528,25 @@ meta-->
       <div class="arch">gguf · bitnet-b1.58</div>
       <div class="name">BitNet b1.58 (Microsoft)</div>
       <div class="meta">
-        same, for the microsoft/bitnet-b1.58-* GGUFs (i2_s)
+        squared-ReLU FFN · <code>i2_s</code> for the
+        <code>microsoft/bitnet-b1.58-*</code> GGUFs
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · qwen3</div>
+      <div class="name">Bonsai 1-bit</div>
+      <div class="meta">
+        Bonsai-1.7B <code>Q1_0</code> · Prism 1-bit sign quant · YaRN rope
+        scaling applied
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · qwen3 / qwen35</div>
+      <div class="name">Ternary-Bonsai</div>
+      <div class="meta">
+        <code>Q2_0</code> / <code>PQ2_0</code> / <code>TQ1_0</code> /
+        <code>PTQ1_0</code> · ternary weights ·
+        <code>prism.hadamard</code> folded on Ternary-Bonsai-2
       </div>
     </div>
     <div class="model">
@@ -433,14 +565,348 @@ meta-->
       </div>
     </div>
     <div class="model">
-      <div class="arch">gguf · deepseek32 · deepseek4</div>
-      <div class="name">DeepSeek V3.2 indexer / V4 — in progress</div>
+      <div class="arch">gguf · deepseek32</div>
+      <div class="name">DeepSeek V3.2</div>
       <div class="meta">
-        no real file runs yet: deepseek32 is synthetic only (no published GGUF
-        declares it); deepseek4 loads, but the shipped V4-Flash is still refused
+        lightning indexer · synthetic only, published files too big to test here
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · deepseek4</div>
+      <div class="name">DeepSeek V4</div>
+      <div class="meta">
+        every tier runs on CPU · synthetic files match llama.cpp · V4-Flash
+        Q2_K_S runs from disk on CPU (unchecked by an oracle)
       </div>
     </div>
   </div>
+</section>
+
+<section id="perf">
+  <h2>benchmarks</h2>
+  <h3>Raw t/s against llama.cpp on the same device and driver.</h3>
+  <p class="install-note">
+    End-of-wave sweeps from 2026-12-26, run with
+    <code>infr compare --standard</code> against <code>llama-bench</code>:
+    <code>-r 3</code> after each tool's warm-up, two rounds per cell in ABBA
+    order. Headline rows below pick representative shapes — prefill and decode,
+    wins and losses alike — and the full per-device tables, provenance and
+    methodology are in
+    <a href="https://github.com/kryptic-sh/infr/tree/main/docs/perf/devices"
+      >docs/perf/devices</a
+    >
+    on GitHub.
+  </p>
+
+  <h3 style="margin-top: 40px">RX 7900 XTX — Qwen3</h3>
+  <p style="color: var(--fg-muted); margin: 0 0 16px">
+    AMD Radeon RX 7900 XTX (RDNA3, 24 GB) · Mesa RADV 26.3.3 · Linux
+    7.3.10-arch1-1 · infr <code>25f3a9b5</code> vs llama.cpp
+    <code>7b923e60af</code> (build 13368).
+  </p>
+  <div class="table-wrap">
+    <table class="cmds bench">
+      <tr>
+        <th>model</th>
+        <th>quant</th>
+        <th>shape</th>
+        <th>infr t/s</th>
+        <th>llama.cpp t/s</th>
+        <th>infr / llama</th>
+      </tr>
+      <tr>
+        <td>Qwen3-8B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d0</td>
+        <td>3937</td>
+        <td>3078</td>
+        <td>1.279×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-8B</td>
+        <td>Q4_K_M</td>
+        <td>tg128@d0</td>
+        <td>149</td>
+        <td>146</td>
+        <td>1.022×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-8B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d32k</td>
+        <td>1282</td>
+        <td>1055</td>
+        <td>1.216×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-8B</td>
+        <td>Q4_K_M</td>
+        <td>pp16@d16k</td>
+        <td>611</td>
+        <td>310</td>
+        <td>1.971×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-8B</td>
+        <td>Q4_K_M</td>
+        <td>tg256@d32k</td>
+        <td>66.3</td>
+        <td>80.2</td>
+        <td>0.826×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-30B-A3B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d0</td>
+        <td>4028</td>
+        <td>4070</td>
+        <td>0.990×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-30B-A3B</td>
+        <td>Q4_K_M</td>
+        <td>tg128@d0</td>
+        <td>217</td>
+        <td>245</td>
+        <td>0.885×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-30B-A3B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d32k</td>
+        <td>1090</td>
+        <td>977</td>
+        <td>1.115×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-30B-A3B</td>
+        <td>Q4_K_M</td>
+        <td>pp16@d16k</td>
+        <td>384</td>
+        <td>285</td>
+        <td>1.349×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-30B-A3B</td>
+        <td>Q4_K_M</td>
+        <td>tg256@d32k</td>
+        <td>80.6</td>
+        <td>124</td>
+        <td>0.649×</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3 style="margin-top: 40px">RX 7900 XTX — Prism ML Bonsai</h3>
+  <p style="color: var(--fg-muted); margin: 0 0 16px">
+    AMD Radeon RX 7900 XTX (RDNA3, 24 GB) · Mesa RADV 26.3.3 · Linux
+    7.3.10-arch1-1 · infr <code>25f3a9b5</code> vs Bonsai fork
+    <code>ba8becb</code>.
+  </p>
+  <div class="table-wrap">
+    <table class="cmds bench">
+      <tr>
+        <th>model</th>
+        <th>quant</th>
+        <th>shape</th>
+        <th>infr t/s</th>
+        <th>llama.cpp t/s</th>
+        <th>infr / llama</th>
+      </tr>
+      <tr>
+        <td>Bonsai-1.7B</td>
+        <td>Q1_0</td>
+        <td>pp512@d0</td>
+        <td>5931</td>
+        <td>11960</td>
+        <td>0.496×</td>
+      </tr>
+      <tr>
+        <td>Bonsai-1.7B</td>
+        <td>Q1_0</td>
+        <td>tg128@d0</td>
+        <td>690</td>
+        <td>628</td>
+        <td>1.099×</td>
+      </tr>
+      <tr>
+        <td>Bonsai-1.7B</td>
+        <td>Q1_0</td>
+        <td>pp512@d16k</td>
+        <td>4141</td>
+        <td>3480</td>
+        <td>1.190×</td>
+      </tr>
+      <tr>
+        <td>Bonsai-1.7B</td>
+        <td>Q1_0</td>
+        <td>pp16@d16k</td>
+        <td>1812</td>
+        <td>779</td>
+        <td>2.326×</td>
+      </tr>
+      <tr>
+        <td>Bonsai-1.7B</td>
+        <td>Q1_0</td>
+        <td>tg256@d16k</td>
+        <td>278</td>
+        <td>260</td>
+        <td>1.070×</td>
+      </tr>
+      <tr>
+        <td>Ternary-Bonsai-2-2B</td>
+        <td>PQ2_0</td>
+        <td>pp512@d0</td>
+        <td>5658</td>
+        <td>8471</td>
+        <td>0.668×</td>
+      </tr>
+      <tr>
+        <td>Ternary-Bonsai-2-2B</td>
+        <td>PQ2_0</td>
+        <td>tg128@d0</td>
+        <td>583</td>
+        <td>455</td>
+        <td>1.283×</td>
+      </tr>
+      <tr>
+        <td>Ternary-Bonsai-2-2B</td>
+        <td>PQ2_0</td>
+        <td>pp512@d32k</td>
+        <td>4586</td>
+        <td>4236</td>
+        <td>1.083×</td>
+      </tr>
+      <tr>
+        <td>Ternary-Bonsai-2-2B</td>
+        <td>PQ2_0</td>
+        <td>pp16@d32k</td>
+        <td>1389</td>
+        <td>293</td>
+        <td>4.747×</td>
+      </tr>
+      <tr>
+        <td>Ternary-Bonsai-2-2B</td>
+        <td>PQ2_0</td>
+        <td>tg256@d32k</td>
+        <td>410</td>
+        <td>338</td>
+        <td>1.212×</td>
+      </tr>
+    </table>
+  </div>
+  <p class="install-note" style="margin-top: 16px">
+    Bonsai-1.7B's sweep stops at 16k depth (32768-token trained context); the
+    Ternary-Bonsai-2-2B cells are the <code>PQ2_0</code> quant the sweep
+    selected for <code>prism-ml/Ternary-Bonsai-2-2B-gguf</code>.
+  </p>
+
+  <h3 style="margin-top: 40px">Ryzen 9 9950X3D iGPU — Qwen3</h3>
+  <p style="color: var(--fg-muted); margin: 0 0 16px">
+    AMD Ryzen 9 9950X3D iGPU (Raphael, RDNA2, 2 CUs) · Mesa RADV 26.3.3 ·
+    Linux 7.3.10-arch1-1 · 64 GB DDR5-6000 · infr <code>4f919cdc</code> vs
+    llama.cpp <code>7b923e60af</code> (build 13368). This sweep covers depths
+    up to 4k.
+  </p>
+  <div class="table-wrap">
+    <table class="cmds bench">
+      <tr>
+        <th>model</th>
+        <th>quant</th>
+        <th>shape</th>
+        <th>infr t/s</th>
+        <th>llama.cpp t/s</th>
+        <th>infr / llama</th>
+      </tr>
+      <tr>
+        <td>Qwen3-0.6B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d0</td>
+        <td>639</td>
+        <td>640</td>
+        <td>0.998×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-0.6B</td>
+        <td>Q4_K_M</td>
+        <td>tg128@d0</td>
+        <td>78.4</td>
+        <td>66.9</td>
+        <td>1.173×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-0.6B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d4k</td>
+        <td>193</td>
+        <td>237</td>
+        <td>0.815×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-0.6B</td>
+        <td>Q4_K_M</td>
+        <td>pp16@d4k</td>
+        <td>69.5</td>
+        <td>146</td>
+        <td>0.476×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-0.6B</td>
+        <td>Q4_K_M</td>
+        <td>tg256@d4k</td>
+        <td>40.1</td>
+        <td>40.6</td>
+        <td>0.988×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-1.7B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d0</td>
+        <td>248</td>
+        <td>251</td>
+        <td>0.986×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-1.7B</td>
+        <td>Q4_K_M</td>
+        <td>tg128@d0</td>
+        <td>30.4</td>
+        <td>30.0</td>
+        <td>1.014×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-1.7B</td>
+        <td>Q4_K_M</td>
+        <td>pp512@d4k</td>
+        <td>131</td>
+        <td>151</td>
+        <td>0.869×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-1.7B</td>
+        <td>Q4_K_M</td>
+        <td>pp16@d4k</td>
+        <td>57.4</td>
+        <td>76.9</td>
+        <td>0.746×</td>
+      </tr>
+      <tr>
+        <td>Qwen3-1.7B</td>
+        <td>Q4_K_M</td>
+        <td>tg256@d4k</td>
+        <td>22.3</td>
+        <td>23.3</td>
+        <td>0.956×</td>
+      </tr>
+    </table>
+  </div>
+  <p class="install-note" style="margin-top: 24px">
+    Full per-device tables, provenance and methodology:
+    <a href="https://github.com/kryptic-sh/infr/tree/main/docs/perf/devices"
+      >docs/perf/devices</a
+    >. Numbers are specific to this device, driver and build pair — compare
+    infr-vs-infr A/B on one tree rather than across snapshots.
+  </p>
 </section>
 
 <section id="install">
