@@ -100,19 +100,6 @@ meta-->
     border-radius: 8px;
     overflow-x: auto;
   }
-
-  /* The image is one wide strip of small text: let it outgrow the text column,
-     and scroll sideways rather than shrink past reading on a narrow screen. */
-  .shot.wide {
-    margin-inline: calc(50% - min(50vw - 24px, 720px));
-  }
-  .shot.wide a {
-    overflow-x: auto;
-  }
-  .shot.wide img {
-    width: 100%;
-    min-width: 1100px;
-  }
 </style>
 <!--/head-->
 <!--body-->
@@ -145,13 +132,13 @@ meta-->
     <a class="btn" href="#install">install ↓</a>
   </div>
 
-  <figure class="shot wide">
+  <figure class="shot">
     <a href="/projects/hudr/preview.png"
       ><img
         src="/projects/hudr/preview.png"
-        width="1840"
-        height="320"
-        alt="hudr preview in a terminal: status lines for Antigravity CLI, Claude Code, hrdr and Codex CLI, with model, effort, directory and branch on the left and token counts, a context gauge and, where sent, quota gauges on the right; a narrow 60-column line keeps only directory, branch and the context gauge"
+        width="1280"
+        height="300"
+        alt="hudr preview in a terminal: status lines for Antigravity CLI, Claude Code, hrdr and Codex CLI, with model, effort, directory and branch on the left and token counts and a context gauge on the right, plus one quota gauge for Antigravity CLI and two for Claude Code; a narrow 60-column line keeps only directory, branch and the context gauge"
     /></a>
     <figcaption>
       <code>hudr preview</code>: built-in sample payloads, default config.
