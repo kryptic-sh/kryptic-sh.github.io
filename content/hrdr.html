@@ -2,9 +2,9 @@
 {
   "slug": "hrdr",
   "repo": "hrdr",
-  "title": "hrdr — agentic coding harness. TUI, web, headless. Rust.",
-  "description": "hrdr (Herder) — a fast agentic coding harness for OpenAI-compatible, Anthropic and Codex models. TUI, browser UI and headless runs from one agent core. Adaptive tool set, sub-agents, skills, persistent memory, an OS sandbox on by default, guardrails that hard-block foot-guns. The vim layer is hjkl.",
-  "keywords": "hrdr, herder, agentic coding, coding agent, ai coding assistant, llm harness, openai compatible, anthropic, claude, codex, tool calls, mcp, sub-agents, sandbox, landlock, seatbelt, skills, rust, tui, ratatui, hjkl, infr, kryptic",
+  "title": "hrdr — agentic coding harness. TUI, hub, headless. Rust.",
+  "description": "hrdr (Herder) — a fast agentic coding harness for OpenAI-compatible, Anthropic and Codex models. TUI, remote-control hub with an installable web app, and headless runs from one agent core. Adaptive tool set, sub-agents, commands and skills, persistent memory, an OS sandbox, guardrails that hard-block foot-guns, signed session messaging. The vim layer is hjkl.",
+  "keywords": "hrdr, herder, agentic coding, coding agent, ai coding assistant, llm harness, openai compatible, anthropic, claude, codex, chatgpt login, tool calls, mcp, sub-agents, remote control, pwa, sandbox, landlock, seatbelt, commands, skills, memory, session messaging, rust, tui, ratatui, hjkl, infr, kryptic",
   "accent": "#ff9e64",
   "og_image": "/og-image.png",
   "nav": [
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "hrdr",
-    "description": "Agentic coding harness for OpenAI-compatible, Anthropic and Codex models. Drives a model through native tool calls to complete software-engineering tasks — TUI, browser UI and headless runs from one agent core.",
+    "description": "Agentic coding harness for OpenAI-compatible, Anthropic and Codex models. Drives a model through native tool calls to complete software-engineering tasks — TUI, remote-control hub and headless runs from one agent core.",
     "url": "https://www.kryptic.sh/projects/hrdr/",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
@@ -168,7 +168,7 @@ meta-->
     <span class="badge live">● <span data-version="hrdr">…</span></span>
     <span class="badge">MIT</span>
     <span class="badge">Rust</span>
-    <span class="badge">Linux · macOS · Windows (WSL / Git Bash)</span>
+    <span class="badge">Linux · macOS · Windows (Git Bash / PowerShell)</span>
   </div>
   <h1>
     Agentic coding<br />
@@ -176,17 +176,18 @@ meta-->
   </h1>
   <p class="tagline">
     Herder drives a model through native tool calls until the job is done. One
-    agent core — a terminal TUI on top, a browser UI beside it, headless
+    agent core — a terminal TUI on top, a remote-control hub beside it, headless
     underneath.
   </p>
   <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
     Provider-agnostic: any OpenAI-compatible <code>/v1</code> endpoint —
-    <a href="/projects/infr/">infr</a>, llama.cpp, OpenAI, OpenRouter — plus a
-    native Anthropic Messages backend with prompt caching and extended thinking,
-    and a Codex Responses backend you sign into with a ChatGPT subscription.
-    Adaptive tool set + MCP, sub-agents, skills, persistent memory, an OS
-    sandbox on by default, guardrails that hard-block foot-guns. The vim layer
-    is <a href="/projects/hjkl/">hjkl</a>.
+    <a href="/projects/infr/">infr</a>, llama.cpp, OpenAI, OpenRouter, DeepSeek
+    — plus a native Anthropic Messages backend with prompt caching and extended
+    thinking, a Codex Responses backend you sign into with a ChatGPT
+    subscription, and ACP agents. Adaptive tool set + MCP, sub-agents, commands
+    and skills, persistent memory, an OS sandbox, guardrails that hard-block
+    foot-guns, signed session messaging. The vim layer is
+    <a href="/projects/hjkl/">hjkl</a>.
   </p>
 
   <div class="cta">
@@ -205,7 +206,7 @@ meta-->
     <pre><span class="u-prompt">add a --json flag to the status command</span>
 
 <span class="tool">read <span class="arg">src/cli.rs</span></span>
-<span class="tool">grep <span class="arg">"fn status" src/</span></span>
+<span class="tool">shell <span class="arg">rg -n "fn status" src/</span></span>
 <span class="tool">edit <span class="arg">src/cli.rs</span></span>
   <span class="diff-del">- pub struct StatusArgs {}</span>
   <span class="diff-add">+ pub struct StatusArgs {</span>
@@ -213,14 +214,14 @@ meta-->
   <span class="diff-add">+     #[arg(long)]</span>
   <span class="diff-add">+     pub json: bool,</span>
   <span class="diff-add">+ }</span>
-<span class="tool">bash <span class="arg">cargo test --quiet</span></span>
+<span class="tool">shell <span class="arg">cargo test --quiet</span></span>
   <span class="dim">test result: ok. 42 passed; 0 failed</span>
 
 <span class="c-green">✔</span> Added <span class="ok">--json</span> to the status
 command — serializes via serde_json, tests pass.</pre>
     <div class="status-bar">
       <span class="mode-badge">READY</span>
-      <span>Enter send · @file attach · / commands</span>
+      <span>Enter send · @file attach · / and : commands</span>
       <span class="right">12.4k of 200k</span>
     </div>
   </div>
@@ -235,9 +236,11 @@ command — serializes via serde_json, tests pass.</pre>
       <h4>Provider-agnostic</h4>
       <p>
         Point it at any <code>/v1/chat/completions</code> endpoint —
-        <a href="/projects/infr/">infr</a>, OpenAI, llama.cpp, OpenRouter.
-        Built-in presets plus custom <code>[providers.*]</code> with their own
-        model, key, and headers. Azure supported too.
+        <a href="/projects/infr/">infr</a>, OpenAI, llama.cpp, OpenRouter,
+        DeepSeek, Command Code. Built-in presets plus custom
+        <code>[providers.*]</code> with their own model, key and headers. Azure
+        supported too, and any Agent Client Protocol agent (Antigravity, Gemini,
+        Claude, Codex, opencode) selected like a provider.
       </p>
     </div>
     <div class="feat">
@@ -253,14 +256,14 @@ command — serializes via serde_json, tests pass.</pre>
     </div>
     <div class="feat">
       <div class="icon">03 — SURFACES</div>
-      <h4>TUI, browser, or headless</h4>
+      <h4>TUI, hub, or headless</h4>
       <p>
-        A UI-agnostic core (<code>hrdr-app</code>) drives the ratatui TUI;
-        <code>hrdr serve</code> puts the same session behind an HTTP+WebSocket
-        API with an optional Dioxus WASM SPA (token auth on loopback by default,
-        HTTP Basic or a SQLite user store with TLS for remote); and
-        <code>hrdr run --json</code> goes headless — NDJSON events for scripting
-        and CI. Same agent underneath.
+        The ratatui TUI and the headless runner share one UI-agnostic core
+        (<code>hrdr-app</code>); <code>hrdr run --json</code> emits NDJSON
+        events for scripting and CI. A TUI session joins the hub when you turn
+        remote control on (<code>/remote-control on</code>) over an encrypted
+        Noise link; the hub serves an installable web app to follow and steer
+        sessions from any browser.
       </p>
     </div>
     <div class="feat">
@@ -269,35 +272,40 @@ command — serializes via serde_json, tests pass.</pre>
       <p>
         <code>read</code>, <code>write</code>, <code>edit</code>,
         <code>replace</code> (project-wide substitution with a diff and a
-        <code>dry_run</code>), <code>todo</code>, <code>verify</code>,
-        <code>fetch</code>, <code>search</code>, <code>memory</code>,
-        <code>skill</code>, a shell — plus any MCP server's tools. Deliberately
-        small: a dedicated tool earns its place only when it carries a guarantee
-        the shell cannot, so <code>mv</code>/<code>cp</code>/<code>rm</code> and
-        <code>rg</code> stay shell commands (<code>grep</code>,
-        <code>find</code>, <code>ls</code> and <code>tree</code> survive only in
-        the shell-less <code>jail</code> mode). Presence-aware: the model is
-        only offered tools it can actually run, and read tools keep credential
-        files off-limits. After every edit the file's language server hands its
-        errors straight back with the tool result.
+        <code>dry_run</code>), the todo and goal tools, <code>fetch</code>,
+        <code>search</code>, the memory tools, <code>command</code>,
+        <code>skill</code>, <code>ask</code>, <code>agent</code>, a shell — plus
+        any MCP server's tools. Deliberately small: a dedicated tool earns its
+        place only when it carries a guarantee the shell cannot, so
+        <code>mv</code>/<code>cp</code>/<code>rm</code> and <code>rg</code> stay
+        shell commands (<code>grep</code>, <code>find</code>,
+        <code>ls</code> and <code>tree</code> survive only in the shell-less
+        <code>jail</code> mode). Presence-aware: the model is only offered tools
+        it can actually run, and read tools keep credential files off-limits.
+        With LSP switched on in the config (off by default), a file's errors
+        come back with the edit result.
       </p>
     </div>
     <div class="feat">
       <div class="icon">05 — DELEGATE</div>
       <h4>Sub-agents</h4>
       <p>
-        The <code>task</code> tool spawns sub-agents with their own context.
+        The <code>agent</code> tool spawns sub-agents with their own context.
         Every one runs detached — the call returns a task id at once, several
         run in parallel, and a finished result is delivered back into the
-        conversation, waking an idle agent. Cross-provider profiles let an Opus
-        main agent delegate to a cheaper model.
+        conversation, waking an idle agent. A retained one stays addressable for
+        its retention window, so follow-up work continues on the context it
+        already built. Cross-provider profiles let an Opus main agent delegate
+        to a cheaper model.
       </p>
     </div>
     <div class="feat">
       <div class="icon">06 — MEMORY</div>
       <h4>Persistent memory</h4>
       <p>
-        A <code>memory</code> tool with project and global scopes — plain
+        <code>memory_view</code>, <code>memory_write</code>,
+        <code>memory_edit</code>, <code>memory_delete</code> and
+        <code>memory_search</code> with project and global scopes — plain
         Markdown under the XDG data dir, greppable and git-diffable. The bounded
         index survives <code>/clear</code> and <code>/compact</code>.
       </p>
@@ -306,21 +314,23 @@ command — serializes via serde_json, tests pass.</pre>
       <div class="icon">07 — GUARDRAILS</div>
       <h4>Foot-guns hard-blocked</h4>
       <p>
-        The shell mechanically rejects <code>git add -A</code>, force-push,
-        <code>reset --hard</code>, whole-tree deletes, and
-        <code>curl | sh</code> before they run. Edits refuse files the model
-        hasn't read. Add your own <code>[[guardrails]]</code> rules.
+        The shell mechanically rejects blanket staging (<code>git add -A</code
+        >), a plain force-push, <code>reset --hard</code>, whole-tree deletes,
+        and <code>curl | sh</code> before they run; <code>--yolo</code> turns
+        the rules off. An edit must match one place in the file as it is now,
+        unless it asks to replace every match. Add your own
+        <code>[[guardrails]]</code> rules.
       </p>
     </div>
     <div class="feat">
       <div class="icon">08 — CONTEXT</div>
       <h4>Context and spend under control</h4>
       <p>
-        Prompt-cache breakpoints across turns, tool-output pruning before each
-        request, and auto-compaction when the window fills — recent turns kept
-        verbatim. A <code>max_cost</code> cap (or <code>run --max-cost</code>)
-        stops the session before the next call once estimated spend, sub-agents
-        included, reaches your ceiling. All tunable in <code>config.toml</code>.
+        Prompt-cache breakpoints across turns and auto-compaction when the
+        window fills — recent turns kept verbatim. A <code>max_cost</code> cap
+        (or <code>run --max-cost</code>) stops the session before the next call
+        once estimated spend, sub-agents included, reaches your ceiling. All
+        tunable in <code>config.toml</code>.
       </p>
     </div>
     <div class="feat">
@@ -334,30 +344,43 @@ command — serializes via serde_json, tests pass.</pre>
     </div>
     <div class="feat">
       <div class="icon">10 — SANDBOX</div>
-      <h4>Confined by the kernel, on by default</h4>
+      <h4>Writes confined, on by default</h4>
       <p>
-        Writes are held inside the working directory by a path guard on the file
-        tools plus kernel confinement for shell children — Landlock on Linux,
-        Seatbelt on macOS. Four modes: <code>write</code> (the default, package
-        caches granted so <code>cargo build</code> still works),
-        <code>read</code>, <code>jail</code> (no shell, no network tools, reads
-        limited to one directory — for auditing code you don't trust), and
-        <code>none</code>. Reads stay broad on purpose. A machine with no
-        backend is told so rather than pretending.
+        Writes are held inside the working directory, temp and the package
+        caches. Jail reads are limited to the directory you hand it, hrdr's own
+        scratch and your skill folders. Landlock on Linux, Seatbelt on macOS; on
+        Windows <code>read</code> mode runs at Low integrity, and
+        <code>write</code> mode does not confine the shell, which hrdr reports
+        in a notice.
       </p>
     </div>
     <div class="feat">
       <div class="icon">11 — SKILLS</div>
-      <h4>Reusable procedures</h4>
+      <h4>Commands and skills</h4>
       <p>
-        A skill is a Markdown prompt template invoked with
-        <code>:name args</code> — ten ship built in (<code>:review</code>,
-        <code>:audit</code>, <code>:commit</code>, <code>:test</code>,
-        <code>:plan</code>, <code>:release</code> and more), and your own land
-        in <code>.hrdr/skills/</code> or the Claude Code / opencode command
-        directories. The model can reach for one itself through the
-        <code>skill</code> tool; mark a skill
-        <code>model_invocable: false</code> and only you can start it.
+        A <code>:name</code> command is a Markdown prompt template with its own
+        directory (<code>.hrdr/commands/</code>, or the Claude Code / opencode
+        ones); <code>$ARGUMENTS</code> is filled in, and
+        <code>model_invocable: false</code> keeps one yours. A skill is an Agent
+        Skill bundle — a <code>SKILL.md</code> plus its references and scripts,
+        read from <code>.hrdr/skills</code>, <code>.agents/skills</code> and the
+        Claude Code and Codex folders, project and user. Both share the
+        <code>:name</code> namespace and a <code>/commands</code> picker; a
+        command wins a collision. hrdr ships 16 built-ins (<code>:review</code>,
+        <code>:audit</code>, <code>:commit</code>, <code>:release</code>,
+        <code>:plan</code> and more).
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">12 — MESSAGING</div>
+      <h4>Sessions that talk to each other</h4>
+      <p>
+        Signed <code>session_list</code> / <code>session_message</code>:
+        sessions message each other across repositories on one machine and
+        across machines; text waits in an outbox while the other machine is
+        offline. A sub-agent talks to its main agent, and to its siblings when
+        the main agent allows it. A peer message is trust-but-verify — it can
+        steer, never approve. Other harnesses can join.
       </p>
     </div>
   </div>
@@ -367,7 +390,7 @@ command — serializes via serde_json, tests pass.</pre>
   <h2>agents</h2>
   <h3>Six built-ins. Or bring your own as Markdown files.</h3>
   <p style="color: var(--fg-muted); margin: 0 0 24px">
-    Selected with the <code>task</code> tool's <code>agent</code> argument,
+    Selected with the <code>agent</code> tool's <code>agent</code> argument,
     <code>@name</code>-mentioned in a message, or run as the main loop with
     <code>hrdr --agent &lt;name&gt;</code>. Agents are also discovered from
     Markdown files — <code>.hrdr/agents/</code>, and Claude Code
@@ -375,23 +398,23 @@ command — serializes via serde_json, tests pass.</pre>
   </p>
   <div class="agents">
     <div class="agent">
-      <div class="agent-name">explore</div>
+      <div class="agent-name">explorer</div>
       <div class="agent-scope">read-only · proactive</div>
       <p class="agent-desc">
-        Code investigator — read/search tools only. Traces files, types, and
-        call paths and reports back.
+        Code investigator — read-only tools plus a confined shell. Traces files,
+        types, and call paths and reports back.
       </p>
     </div>
     <div class="agent">
-      <div class="agent-name">review</div>
+      <div class="agent-name">reviewer</div>
       <div class="agent-scope">read-only · proactive</div>
       <p class="agent-desc">
         Code reviewer — audits a change for bugs, edge cases, and security
-        issues, with <code>path:line</code> findings.
+        issues, with <code>path:line</code> findings. Runs at high effort.
       </p>
     </div>
     <div class="agent">
-      <div class="agent-name">plan</div>
+      <div class="agent-name">planner</div>
       <div class="agent-scope">read-only</div>
       <p class="agent-desc">
         Planner — investigates read-only, then returns a concrete, step-by-step
@@ -400,7 +423,7 @@ command — serializes via serde_json, tests pass.</pre>
     </div>
     <div class="agent">
       <div class="agent-name">coder</div>
-      <div class="agent-scope">write-capable</div>
+      <div class="agent-scope">write-capable · proactive</div>
       <p class="agent-desc">
         Implementer — hand it a precise spec (exact files, symbols, before →
         after) and it implements that, verifies, and commits. No scope creep.
@@ -410,18 +433,18 @@ command — serializes via serde_json, tests pass.</pre>
       <div class="agent-name">prisoner</div>
       <div class="agent-scope">read-only · jailed</div>
       <p class="agent-desc">
-        Audits code you do <em>not</em> trust under
-        <code>sandbox = "jail"</code> — no shell, no network, reads confined to
-        the directory you hand it. Injection-resistant, and it overrides the
-        session's mode, <code>--yolo</code> included.
+        Audits code you do <em>not</em> trust — the one built-in that declares
+        its own <code>sandbox = "jail"</code>: no shell, no network, reads
+        confined to the directory you hand it. Injection-resistant, and it
+        overrides the session's mode, <code>--yolo</code> included.
       </p>
     </div>
     <div class="agent">
-      <div class="agent-name">general</div>
-      <div class="agent-scope">full tool access</div>
+      <div class="agent-name">generalist</div>
+      <div class="agent-scope">full tool access · default</div>
       <p class="agent-desc">
-        Open-ended multi-step tasks — explore and modify. The default when
-        <code>task</code> names no agent.
+        Open-ended multi-step tasks — explore and modify. The agent you get when
+        <code>agent</code> names no profile.
       </p>
     </div>
   </div>
@@ -431,14 +454,13 @@ command — serializes via serde_json, tests pass.</pre>
   <h2>install</h2>
   <h3>Prebuilt binaries on every tagged release.</h3>
   <p class="install-note">
-    Linux (gnu + musl, x86_64/aarch64), macOS (Apple Silicon + Intel), and
-    Windows binaries ship with every GitHub Release, alongside
-    <code>.deb</code>, <code>.rpm</code>, and Alpine <code>.apk</code>
-    packages. Also on crates.io, Homebrew tap, AUR, and Scoop.
-    <strong>hrdr targets UNIX workflows</strong> — the shell tool runs
-    <code>bash</code> (or POSIX <code>sh</code>), so on Windows run it under WSL
-    or install Git Bash. Without one of those there's no shell tool and the
-    agent can't run commands; PowerShell is intentionally not supported.
+    Linux (gnu + musl, x86_64/aarch64), macOS (Apple Silicon), and Windows
+    binaries ship with every GitHub Release, alongside <code>.deb</code>,
+    <code>.rpm</code>, and Alpine <code>.apk</code> packages. Also on crates.io,
+    Homebrew tap, AUR, and Scoop. The shell tool offers the shells the machine
+    actually has: <code>bash</code> and POSIX <code>sh</code> on Linux and
+    macOS, Git Bash and <strong>Windows PowerShell</strong> on Windows, where
+    PowerShell alone is enough.
   </p>
   <div class="cta">
     <a
