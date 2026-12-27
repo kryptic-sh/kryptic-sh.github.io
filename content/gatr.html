@@ -228,7 +228,8 @@ meta-->
           href="https://github.com/kryptic-sh/gatr/blob/main/docs/commands.md#gatr-perf"
           >30 minutes</a
         >, it gives up without measuring. It does not hold back the other
-        programs on your desktop.
+        programs on your desktop. On Linux and Windows it also says how busy the
+        disk is, just before the command starts and when it has ended.
       </p>
     </div>
     <div class="feat">
@@ -246,7 +247,22 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">05 — GAMING</div>
+      <div class="icon">05 — DISK</div>
+      <h4>An eye on the disk</h4>
+      <p>
+        <code>gatr status</code> shows how much space is left, and on Linux and
+        Windows how busy the disk is. A medium or large job says so if it starts
+        with little space left, and runs all the same. On Linux,
+        <code>gatr limit disk on</code> also makes these jobs wait while the
+        disk is busy and another of them runs, for 5 and a half minutes at most.
+        That is
+        <a href="https://github.com/kryptic-sh/gatr/blob/main/docs/busy-disk.md"
+          >off by default</a
+        >.
+      </p>
+    </div>
+    <div class="feat">
+      <div class="icon">06 — GAMING</div>
       <h4>Your machine back, in one command</h4>
       <p>
         <code>gatr mode gaming</code> turns on low compute mode: at most 1
@@ -263,7 +279,7 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">06 — DESKTOP</div>
+      <div class="icon">07 — DESKTOP</div>
       <h4>The desktop stays usable</h4>
       <p>
         Medium and large jobs run at a lower priority than your own programs. On
@@ -273,7 +289,7 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">07 — CRASHES</div>
+      <div class="icon">08 — CRASHES</div>
       <h4>Nothing gets stuck behind a crash</h4>
       <p>
         The locks are the operating system's own, which frees them when a
@@ -288,7 +304,7 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">08 — SETUP</div>
+      <div class="icon">09 — SETUP</div>
       <h4>No server, no config file</h4>
       <p>
         Every <code>gatr</code> command you run on one machine shares the same
@@ -301,11 +317,14 @@ meta-->
       </p>
     </div>
     <div class="feat">
-      <div class="icon">09 — SPEED</div>
-      <h4>About a millisecond per command</h4>
+      <div class="icon">10 — SPEED</div>
+      <h4>About a millisecond per job</h4>
       <p>
         <code>gatr job -- true</code> took 0.7 ms with version 0.1.0 on Linux
-        with a Ryzen 9 9950X3D. Later versions have not been measured yet. The
+        with a Ryzen 9 9950X3D. Later versions have not been measured yet. On
+        Linux and Windows, <code>gatr status</code> now takes a tenth of a
+        second to watch the disk, and <code>gatr perf</code> about 0.6 seconds.
+        The
         <a
           href="https://github.com/kryptic-sh/gatr/blob/main/docs/benchmarks.md"
           >benchmarks</a
@@ -361,9 +380,10 @@ meta-->
   <h3>See what runs, and who waits for what.</h3>
   <p class="install-note">
     <code>gatr status</code> first says whether a new job would start now. Then
-    it lists the running jobs, and the queue with the next one first. Here two
-    sessions of Claude Code work on a machine with 16 CPUs: the security fix was
-    queued after the release build, but is urgent and goes first.
+    it shows the disk and lists the running jobs, and the queue with the next
+    one first. Here two sessions of Claude Code work on a machine with 16 CPUs:
+    the security fix was queued after the release build, but is urgent and goes
+    first.
   </p>
   <div class="terminal install-sample">
     <div class="bar">
@@ -382,6 +402,7 @@ perf: free
 medium: 1 of 3 running (default), 0 waiting
 large: 1 of 1 running (default), 2 waiting
 gpu, every card: a job would wait; held for 18s by claude (session 8ab3e6) in api
+disk: 12.73 ms a request, 5.9 in flight, 218.9 GiB free (limit off: it holds no job back)
 jobs: 3 running, 0 stale
   YOURS  SIZE    PRIORITY  GPU         RUNS  WAITED  AGENT   SESSION  REPO  WHAT
   yes    large   normal    -           35s   0s      claude  5f0c91   web   full test suite
