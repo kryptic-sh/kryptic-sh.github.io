@@ -3,8 +3,8 @@
   "slug": "infr",
   "repo": "infr",
   "title": "infr — Rust LLM inference engine. Vulkan-first.",
-  "description": "infr — Rust LLM inference engine, Vulkan-first, with a native Metal backend and CPU reference, for Linux, macOS and Windows. Runs Llama, Llama 4, SmolLM3, ERNIE 4.5, Qwen2/2.5, Qwen3, Qwen3.5/3.6, Gemma 3, Gemma 4, LFM3, DiffusionGemma, BitNet, Prism ML Bonsai and DeepSeek V1–V4 from GGUF, Hugging Face safetensors directories and ExLlamaV3 EXL3. Streams models that don't fit from disk through RAM to VRAM. OpenAI-compatible server with SSE streaming, tool calls and prefix-cached KV.",
-  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, safetensors, exl3, exllamav3, llama, llama4, qwen, qwen2, qwen3, qwen3.5, qwen3.6, gemma, gemma4, deepseek, deepseek-v4, bitnet, smollm3, ernie, lfm3, moe, bonsai, prism ml, q1_0, pq1_0, q2_0, pq2_0, ptq1_0, ternary, hadamard, turboquant, diffusion llm, weight streaming, paging, openai compatible, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
+  "description": "infr — Rust LLM inference engine, Vulkan-first, with a native Metal backend and CPU reference, for Linux, macOS and Windows. Runs Llama, Llama 4, SmolLM3, ERNIE 4.5, Qwen2/2.5, Qwen3, Qwen3.5/3.6, Qwen3.8-27B, Gemma 3, Gemma 4, LFM3, DiffusionGemma, BitNet, Prism ML Bonsai, Mistral Small 4, OpenAI gpt-oss and DeepSeek V1–V4 from GGUF, Hugging Face safetensors directories and ExLlamaV3 EXL3. Streams models that don't fit from disk through RAM to VRAM. OpenAI-compatible and Anthropic Messages API server with streaming, tool calls and prefix-cached KV.",
+  "keywords": "infr, llm inference, inference engine, rust llm, vulkan, ash, spir-v, metal, gguf, safetensors, exl3, exllamav3, llama, llama4, qwen, qwen2, qwen3, qwen3.5, qwen3.6, qwen3.8, gemma, gemma4, deepseek, deepseek-v4, bitnet, smollm3, ernie, lfm3, mistral, mistral4, gpt-oss, harmony, moe, bonsai, prism ml, q1_0, pq1_0, q2_0, pq2_0, ptq1_0, ternary, hadamard, turboquant, diffusion llm, weight streaming, paging, openai compatible, anthropic, messages api, claude code, sse streaming, tool calls, prometheus metrics, llama.cpp, huggingface, windows, homebrew, scoop, aur, hrdr, kryptic",
   "accent": "#c792ea",
   "og_image": "/og-image.png",
   "nav": [
@@ -18,7 +18,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "infr",
-    "description": "Rust LLM inference engine, Vulkan-first, with a native Metal backend and a CPU reference. Runs Llama, ERNIE, Qwen, Gemma, LFM3, DiffusionGemma, BitNet, Prism ML Bonsai and DeepSeek from GGUF, Hugging Face safetensors and ExLlamaV3 EXL3, streams models that don't fit from disk through RAM to VRAM, and serves an OpenAI-compatible HTTP API with SSE streaming, tool calls and prefix-cached KV.",
+    "description": "Rust LLM inference engine, Vulkan-first, with a native Metal backend and a CPU reference. Runs Llama, ERNIE, Qwen, Gemma, LFM3, DiffusionGemma, BitNet, Prism ML Bonsai, Mistral Small 4, OpenAI gpt-oss and DeepSeek from GGUF, Hugging Face safetensors and ExLlamaV3 EXL3, streams models that don't fit from disk through RAM to VRAM, and serves an OpenAI-compatible HTTP API and Anthropic's Messages API with streaming, tool calls and prefix-cached KV.",
     "url": "https://www.kryptic.sh/projects/infr/",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
@@ -182,8 +182,9 @@ meta-->
   <p class="tagline" style="color: var(--fg-muted); font-size: 16px">
     <code>pull</code> / <code>run</code> / <code>serve</code> /
     <code>multi</code> / <code>bench</code> over one engine. OpenAI-compatible
-    <code>/v1</code> API with SSE streaming and tool calls — a local backend for
-    <a href="/projects/hrdr/">hrdr</a> or any other OpenAI-compatible client.
+    <code>/v1</code> and Anthropic Messages API with streaming and tool calls — a
+    local backend for <a href="/projects/hrdr/">hrdr</a>, Claude Code or any
+    other client.
     GPU work runs through Vulkan (<code>ash</code>, SPIR-V shaders) or native
     Metal (MSL shaders), with a CPU reference behind the same trait; everything
     around it is Rust.
@@ -240,25 +241,35 @@ meta-->
         + flash attention; on an M3 Pro, decode is at parity with llama.cpp
         Metal and prefill within 0.80–0.92× on the models measured. A CPU
         reference backend (<code>--dev cpu</code>) is the third backend behind
-        the same trait, and the one the GPU output is tested against.
+        the same trait, and the one the GPU output is tested against. Resident
+        forwards submit their first segment early; <code>Q4_0</code> /
+        <code>IQ4_XS</code> prefill reads both activation codes in one fused
+        <code>mmq</code> GEMM, and <code>Q2_0</code> / <code>PQ2_0</code>
+        prefill has warp-tile cooperative-matrix GEMMs.
       </p>
     </div>
     <div class="feat">
       <div class="icon">03 — API</div>
-      <h4>OpenAI-compatible server</h4>
+      <h4>OpenAI + Anthropic APIs</h4>
       <p>
-        <code>infr serve</code> — axum + SSE.
+        <code>infr serve</code> — axum + SSE. OpenAI-compatible
         <code>/v1/chat/completions</code>, <code>/v1/completions</code> and
         <code>/v1/models</code>, streaming deltas, tool calls with
         <code>finish_reason: "tool_calls"</code> (a forced
-        <code>tool_choice</code> is grammar-constrained through llguidance),
-        and a persistent KV cache reused across requests by common prefix.
+        <code>tool_choice</code> is grammar-constrained through llguidance,
+        <code>parallel_tool_calls: false</code> stops after one call),
+        and a persistent KV cache reused across requests by common prefix. The
+        Anthropic Messages API too: <code>/v1/messages</code>, streamed or not,
+        and <code>/v1/messages/count_tokens</code>, compatible with Claude Code
+        — documents read as text, system messages folded into the turn beside
+        them, deferred tools. On the CPU backend each
+        conversation keeps its KV cache across turns.
         <code>/metrics</code> serves Prometheus counters,
         <code>/status</code> the same picture as JSON. Optional bearer auth
         (<code>INFR_API_KEY</code>) gates the <code>/v1</code> routes,
         <code>/metrics</code> and <code>/status</code>, never
-        <code>/health</code>. Works with <a href="/projects/hrdr/">hrdr</a> and
-        any other OpenAI-compatible client.
+        <code>/health</code>. Works with <a href="/projects/hrdr/">hrdr</a>,
+        Claude Code and any other OpenAI- or Anthropic-API client.
       </p>
     </div>
     <div class="feat">
@@ -266,10 +277,11 @@ meta-->
       <h4>Dense, MoE, hybrid, diffusion, ternary</h4>
       <p>
         Llama, Llama 4 Scout, SmolLM3, ERNIE 4.5 (dense + MoE), Qwen2/2.5,
-        Qwen3 (dense + MoE), Qwen3.5/3.6 (dense + MoE), Gemma 3, Gemma 4
-        (dense + E2B + 26B-A4B MoE), LFM3, DiffusionGemma block text-diffusion,
-        BitNet b1.58, Prism ML Bonsai (1-bit + ternary) and DeepSeek V1–V4 —
-        all on one unified runner.
+        Qwen3 (dense + MoE), Qwen3.5/3.6 (dense + MoE) with Qwen3.8-27B
+        verified, Gemma 3, Gemma 4 (dense + E2B + 26B-A4B MoE), LFM3,
+        DiffusionGemma block text-diffusion, BitNet b1.58, Prism ML Bonsai
+        (1-bit + ternary), Mistral Small 4, OpenAI gpt-oss-20b / 120b and
+        DeepSeek V1–V4 — all on one unified runner.
       </p>
     </div>
     <div class="feat">
@@ -291,8 +303,10 @@ meta-->
         <code>infr bench</code> matches <code>llama-bench</code>'s
         <code>-p/-n/-d/-r</code> flags; <code>infr compare --sweep</code> runs
         both tools flag-for-flag on the same device and driver and reports raw
-        <code>t/s</code> with the <code>infr/llama</code> ratio. The 2026-12-26
-        end-of-wave results are <a href="#perf">below</a>.
+        <code>t/s</code> with the <code>infr/llama</code> ratio.
+        <code>infr compare --standard --json-out FILE</code> rewrites the result
+        after every cell, so a run cut short leaves what it measured. The
+        2026-12-26 end-of-wave results are <a href="#perf">below</a>.
       </p>
     </div>
     <div class="feat">
@@ -377,7 +391,8 @@ meta-->
     markers, system prompt — is read from the GGUF's own
     <code>tokenizer.chat_template</code>. Fine-tunes on any of these backbones
     run unchanged: Ornith-1.0 rides <code>qwen35</code> / <code>qwen35moe</code>,
-    and Prism ML's Bonsai and Ternary-Bonsai files run on existing skeletons.
+    Qwen3.8-27B's merged DeltaNet weights load on <code>qwen35</code>, and
+    Prism ML's Bonsai and Ternary-Bonsai files run on existing skeletons.
     GGUF covers every family below; Hugging Face safetensors directories
     (unquantised F32 / F16 / BF16, one file or a sharded index) load for
     <code>qwen2</code>, <code>qwen3</code> and <code>lfm3</code>; ExLlamaV3 EXL3
@@ -498,12 +513,22 @@ meta-->
     <div class="model">
       <div class="arch">gguf · qwen35</div>
       <div class="name">Qwen3.5 / Qwen3.6</div>
-      <div class="meta">hybrid gated-DeltaNet + attention · CPU + Vulkan</div>
+      <div class="meta">
+        hybrid gated-DeltaNet + attention · Qwen3.8-27B verified · CPU + Vulkan
+      </div>
     </div>
     <div class="model">
       <div class="arch">gguf · qwen35moe</div>
       <div class="name">Qwen3.5 / Qwen3.6 MoE</div>
       <div class="meta">qwen35 skeleton + routed experts + shared expert</div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · mistral4</div>
+      <div class="name">Mistral Small 4</div>
+      <div class="meta">
+        DeepSeek2-style MLA + YaRN + group-limited MoE · synthetic files checked
+        against llama.cpp on CPU only · not yet run from a real file
+      </div>
     </div>
     <div class="model">
       <div class="arch">gguf · lfm3</div>
@@ -517,6 +542,15 @@ meta-->
       <div class="name">DiffusionGemma</div>
       <div class="meta">
         block text-diffusion MoE · entropy-bound denoise · CPU + Vulkan
+      </div>
+    </div>
+    <div class="model">
+      <div class="arch">gguf · gpt-oss</div>
+      <div class="name">OpenAI gpt-oss</div>
+      <div class="meta">
+        gpt-oss-20b / 120b · attention sinks · alternating sliding-window layers
+        · biased routed MoE · experts resident on one Vulkan device · Harmony
+        replies split into reasoning, answer and tool calls
       </div>
     </div>
     <div class="model">
@@ -980,7 +1014,7 @@ meta-->
 <span class="cm"># MoE (experts page through the VRAM cache when they don't fit)</span>
 <span class="ok">$</span> infr run unsloth/Qwen3-30B-A3B-GGUF:Q4_K_M "Explain MoE routing."
 
-<span class="cm"># serve the OpenAI-compatible API</span>
+<span class="cm"># serve the OpenAI-compatible and Anthropic Messages APIs</span>
 <span class="ok">$</span> infr serve unsloth/Qwen3-14B-GGUF:Q4_K_M</pre>
   </div>
 </section>
